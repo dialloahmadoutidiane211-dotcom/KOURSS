@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cours Complet de Convertisseurs Statiques — DUT2 / L2 GE (ESP/GE)</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f172a;--card:#1e293b;--card2:#253449;--border:#334155;
+  --cyan:#22d3ee;--emerald:#34d399;--amber:#fbbf24;--coral:#fb7185;
+  --violet:#a78bfa;--blue:#60a5fa;
+  --text:#e2e8f0;--muted:#94a3b8;--faint:#64748b;
+  --sidebar-w:280px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;font-size:15px}
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sidebar-w);background:var(--card);border-right:1px solid var(--border);overflow-y:auto;z-index:100;padding:1.5rem 0}
+#sidebar .brand{padding:0 1.5rem 1.5rem;border-bottom:1px solid var(--border);margin-bottom:1rem}
+#sidebar .brand h1{font-size:1.05rem;color:var(--cyan);line-height:1.4}
+#sidebar .brand p{font-size:.75rem;color:var(--muted);margin-top:.3rem}
+#progress-bar-wrap{height:4px;background:var(--border);margin:0 1.5rem 1rem;border-radius:2px;overflow:hidden}
+#progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--emerald));transition:width .1s}
+.nav-section{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);padding:.8rem 1.5rem .3rem}
+.nav-link{display:block;padding:.45rem 1.5rem;color:var(--muted);text-decoration:none;font-size:.85rem;border-left:3px solid transparent;transition:all .15s;cursor:pointer}
+.nav-link:hover{color:var(--text);background:var(--card2)}
+.nav-link.active{color:var(--cyan);border-left-color:var(--cyan);background:var(--card2)}
+.nav-link .num{display:inline-block;width:1.5rem;color:var(--faint);font-size:.75rem}
+#main{margin-left:var(--sidebar-w);padding:2rem 3rem;max-width:1200px}
+.module{margin-bottom:4rem;scroll-margin-top:1rem}
+.module-title{font-size:1.8rem;color:var(--cyan);margin-bottom:.5rem;padding-bottom:.5rem;border-bottom:2px solid var(--border)}
+.module-subtitle{color:var(--muted);margin-bottom:2rem;font-size:1rem}
+h3{color:var(--emerald);margin:2rem 0 1rem;font-size:1.25rem}
+h4{color:var(--amber);margin:1.5rem 0 .75rem;font-size:1.05rem}
+p{margin-bottom:1rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem}
+.card-title{color:var(--cyan);font-size:1.1rem;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.func-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;cursor:pointer;transition:all .2s;text-align:center}
+.func-card:hover{border-color:var(--cyan);transform:translateY(-3px)}
+.func-card .symbol{font-size:2.5rem;margin-bottom:.5rem}
+.func-card h4{color:var(--cyan);margin:.5rem 0}
+.slider-row{display:flex;align-items:center;gap:1rem;margin-bottom:.75rem}
+.slider-row label{min-width:140px;font-size:.85rem;color:var(--muted)}
+.slider-row input[type=range]{flex:1;accent-color:var(--cyan);height:4px}
+.slider-row .val{min-width:80px;text-align:right;font-family:'Consolas',monospace;color:var(--cyan);font-size:.9rem}
+.btn{background:var(--card2);color:var(--text);border:1px solid var(--border);padding:.5rem 1rem;border-radius:6px;cursor:pointer;font-size:.85rem;transition:all .15s;margin-right:.5rem;margin-bottom:.5rem}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.primary{background:var(--cyan);color:var(--bg);border-color:var(--cyan);font-weight:600}
+.btn.primary:hover{background:#67e8f9}
+.btn-group{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.canvas-wrap{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-bottom:1rem;overflow-x:auto}
+canvas{display:block;max-width:100%}
+.svg-wrap{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-bottom:1rem;text-align:center;overflow-x:auto}
+svg{max-width:100%;height:auto}
+.wire{stroke:var(--muted);stroke-width:2;fill:none}
+.wire-active{stroke:var(--emerald);stroke-width:3;fill:none}
+.comp{fill:var(--card2);stroke:var(--cyan);stroke-width:2}
+.comp-label{fill:var(--text);font-size:12px;font-family:'Consolas',monospace}
+.node{fill:var(--cyan)}
+.val-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.75rem;margin:1rem 0}
+.val-box{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:.75rem;text-align:center}
+.val-box .label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.val-box .value{font-size:1.1rem;font-family:'Consolas',monospace;color:var(--cyan);margin-top:.25rem}
+.val-box.cyan .value{color:var(--cyan)}
+.val-box.emerald .value{color:var(--emerald)}
+.val-box.amber .value{color:var(--amber)}
+.val-box.coral .value{color:var(--coral)}
+.val-box.violet .value{color:var(--violet)}
+.demo{border:1px solid var(--border);border-radius:8px;margin-bottom:.75rem;overflow:hidden}
+.demo summary{padding:.75rem 1rem;cursor:pointer;background:var(--card2);color:var(--amber);font-weight:600;list-style:none;display:flex;align-items:center;gap:.5rem}
+.demo summary::before{content:'▶';font-size:.7rem;transition:transform .2s}
+.demo[open] summary::before{transform:rotate(90deg)}
+.demo summary:hover{color:var(--cyan)}
+.demo .demo-body{padding:1rem;background:var(--card);border-top:1px solid var(--border)}
+.formula{font-family:'Consolas','Courier New',monospace;background:var(--bg);padding:.75rem 1rem;border-radius:6px;margin:.75rem 0;border-left:3px solid var(--cyan);overflow-x:auto;font-size:.9rem}
+.formula .hl{color:var(--cyan)}
+.step{margin:.5rem 0;padding-left:1rem;border-left:2px solid var(--border)}
+.step .step-n{color:var(--emerald);font-weight:600;font-size:.8rem}
+.callout{border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;border-left:4px solid}
+.callout.trap{background:rgba(251,113,133,.08);border-color:var(--coral)}
+.callout.tip{background:rgba(52,211,153,.08);border-color:var(--emerald)}
+.callout.formula-recap{background:rgba(34,211,238,.06);border-color:var(--cyan)}
+.callout .callout-title{font-weight:700;margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
+.callout.trap .callout-title{color:var(--coral)}
+.callout.tip .callout-title{color:var(--emerald)}
+.callout.formula-recap .callout-title{color:var(--cyan)}
+table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem}
+th,td{padding:.6rem 1rem;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--cyan);font-weight:600;background:var(--card2)}
+tr:hover td{background:var(--card2)}
+.quiz-q{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin-bottom:1rem}
+.quiz-q .q-text{font-weight:600;margin-bottom:.75rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.5rem}
+.quiz-opt{padding:.6rem 1rem;border:1px solid var(--border);border-radius:6px;cursor:pointer;transition:all .15s;background:var(--card2)}
+.quiz-opt:hover{border-color:var(--cyan)}
+.quiz-opt.correct{background:rgba(52,211,153,.15);border-color:var(--emerald);color:var(--emerald)}
+.quiz-opt.wrong{background:rgba(251,113,133,.15);border-color:var(--coral);color:var(--coral)}
+.quiz-exp{display:none;margin-top:.75rem;padding:.75rem;background:var(--bg);border-radius:6px;font-size:.9rem;color:var(--muted)}
+.quiz-exp.show{display:block}
+.exercise{border:1px solid var(--border);border-radius:8px;margin-bottom:1.5rem;overflow:hidden}
+.exercise .ex-head{background:var(--card2);padding:1rem 1.5rem;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.exercise .ex-head h4{margin:0;color:var(--amber)}
+.exercise .ex-body{padding:1.5rem;display:none}
+.exercise.open .ex-body{display:block}
+.badge{display:inline-block;padding:.2rem .6rem;border-radius:4px;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.badge.ccm{background:rgba(52,211,153,.15);color:var(--emerald)}
+.badge.dcm{background:rgba(251,191,36,.15);color:var(--amber)}
+@media(max-width:900px){
+  #sidebar{transform:translateX(-100%);transition:transform .3s}
+  #sidebar.open{transform:translateX(0)}
+  #main{margin-left:0;padding:1rem}
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+  #menu-toggle{display:block;position:fixed;top:1rem;left:1rem;z-index:200;background:var(--card);border:1px solid var(--border);color:var(--cyan);padding:.5rem .75rem;border-radius:6px;cursor:pointer}
+}
+#menu-toggle{display:none}
+@media print{
+  #sidebar,#menu-toggle,.btn-group,.slider-row input{display:none!important}
+  #main{margin-left:0;padding:0;max-width:100%}
+  body{background:#fff;color:#000;font-size:11pt}
+  .card,.val-box,.canvas-wrap,.svg-wrap{border:1px solid #ccc;background:#fff;break-inside:avoid}
+  .module{break-before:page}
+  .module:first-of-type{break-before:auto}
+  h3,h4{color:#000}
+  .demo .demo-body{display:block!important}
+  .demo summary::before{display:none}
+  .formula{background:#f5f5f5;border-left:3px solid #333;color:#000}
+  canvas{max-width:100%}
+  .callout{border:1px solid #ccc;border-left:4px solid #333;background:#f9f9f9}
+  a{color:#000;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<button id="menu-toggle">☰ Menu</button>
+<nav id="sidebar">
+  <div class="brand">
+    <h1>⚡ Convertisseurs Statiques</h1>
+    <p>DUT2 / L2 GE — ESP/GE<br>Électronique de Puissance</p>
+  </div>
+  <div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+  <div class="nav-section">Modules</div>
+  <a class="nav-link" data-target="m0"><span class="num">00</span>Vue d'ensemble & commutation</a>
+  <a class="nav-link" data-target="m1"><span class="num">01</span>Hacheurs (DC→DC)</a>
+  <a class="nav-link" data-target="m2"><span class="num">02</span>Redresseurs (AC→DC)</a>
+  <a class="nav-link" data-target="m3"><span class="num">03</span>Onduleurs (DC→AC)</a>
+  <a class="nav-link" data-target="m4"><span class="num">04</span>Gradateurs & Cycloconv.</a>
+  <a class="nav-link" data-target="m5"><span class="num">05</span>Exercices & Quiz</a>
+</nav>
+<main id="main">
+
+<!-- ==================== MODULE 0 ==================== -->
+<section class="module" id="m0">
+  <h2 class="module-title">Module 0 — Vue d'ensemble & Principes de Commutation</h2>
+  <p class="module-subtitle">Les 4 grandes fonctions de conversion statique et les règles fondamentale des interrupteurs.</p>
+  <div class="card">
+    <div class="card-title">🔌 Qu'est-ce qu'un convertisseur statique ?</div>
+    <p>L'<strong>électronique de puissance</strong> regroupe les technologies qui permettent, avec de forts rendements, de faire le lien entre les différentes natures des sources d'électricité et la diversité des récepteurs. Un <strong>convertisseur statique</strong> est une interface entre deux sources d'énergie : il contrôle le transfert d'énergie selon la nature des sources (continu ≈ / alternatif ~) et les exigences de l'application.</p>
+    <p>Contrairement aux convertisseurs électromécaniques (alternateurs, moteurs), les convertisseurs statiques ont des grandeurs d'entrée et de sortie <strong>de même nature électrique</strong>, mais éventuellement de valeurs différentes.</p>
+  </div>
+  <h3>Les 4 Principales Fonctions de Base</h3>
+  <div class="grid-4">
+    <div class="func-card p1" onclick="document.getElementById('m3').scrollIntoView()">
+      <div class="symbol" style="color:var(--coral)">%=~</div>
+      <h4 style="color:var(--coral)">Continu → Alternatif</h4>
+      <p style="font-size:.85rem;color:var(--muted)"><strong>Onduleur</strong><br>Ex : solaire PV, secours</p>
+    </div>
+    <div class="func-card p2" onclick="document.getElementById('m1').scrollIntoView()">
+      <div class="symbol" style="color:var(--amber)">=→=</div>
+      <h4 style="color:var(--amber)">Continu → Continu</h4>
+      <p style="font-size:.85rem;color:var(--muted)"><strong>Hacheur</strong><br>Ex : alim. ordin., variateur CC</p>
+    </div>
+    <div class="func-card p3" onclick="document.getElementById('m2').scrollIntoView()">
+      <div class="symbol" style="color:var(--emerald)">~→=</div>
+      <h4 style="color:var(--emerald)">Alternatif → Continu</h4>
+      <p style="font-size:.85rem;color:var(--muted)"><strong>Redresseur</strong><br>Ex : chargeur, alim. CC</p>
+    </div>
+    <div class="func-card p4" onclick="document.getElementById('m4').scrollIntoView()">
+      <div class="symbol" style="color:var(--violet)">~→~</div>
+      <h4 style="color:var(--violet)">Alternatif → Alternatif</h4>
+      <p style="font-size:.85rem;color:var(--muted)"><strong>Gradateur / Cyclo</strong><br>Ex : variateur lumière, moteur</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:1.5rem">
+    <div class="card-title">📐 Synoptique des conversions</div>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 800 200" width="800">
+        <circle cx="60" cy="100" r="30" class="comp"/>
+        <text x="60" y="105" text-anchor="middle" class="comp-label">~</text>
+        <text x="60" y="155" text-anchor="middle" class="comp-label" fill="var(--muted)">Réseau</text>
+        <line x1="100" y1="100" x2="180" y2="100" class="wire"/>
+        <rect x="180" y="60" width="440" height="80" rx="8" fill="var(--card2)" stroke="var(--cyan)" stroke-width="2"/>
+        <text x="400" y="105" text-anchor="middle" fill="var(--cyan)" font-size="16" font-weight="600">CONVERTISSEUR STATIQUE</text>
+        <line x1="620" y1="100" x2="700" y2="100" class="wire"/>
+        <line x1="700" y1="80" x2="700" y2="120" stroke="var(--amber)" stroke-width="3"/>
+        <line x1="712" y1="85" x2="712" y2="115" stroke="var(--amber)" stroke-width="3"/>
+        <text x="740" y="105" class="comp-label">=</text>
+        <text x="740" y="125" text-anchor="middle" class="comp-label" fill="var(--muted)">Charge</text>
+      </svg>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted);text-align:center">Le convertisseur statique interconvertit les natures ≈ et ~ par commutation commandée de semi-conducteurs de puissance.</p>
+  </div>
+  <h3>Principes Fondamentaux de Commutation</h3>
+  <div class="card">
+    <div class="card-title">🎛️ Les interrupteurs idéaux</div>
+    <p>Les semi-conducteurs de puissance fonctionnent en mode <strong>« TOUT ou RIEN »</strong> (interrupteur). Hypothèse de base : interrupteur <strong>parfait</strong> — chute de tension à l'état fermé nulle, courant de fuite à l'état ouvert nul, commutations instantanées.</p>
+    <table>
+      <tr><th>Composant</th><th>Commande</th><th>Bloquage</th><th>Application</th></tr>
+      <tr><td><strong>Diode</strong></td><td>Non commandé</td><td>Passage par zéro du courant</td><td>Roue libre, redressement non commandé</td></tr>
+      <tr><td><strong>Thyristor (SCR)</strong></td><td>Impulsion de gâchette (anode +)</td><td>Passage par zéro du courant</td><td>Redressement commandé, gradateur</td></tr>
+      <tr><td><strong>MOSFET / IGBT</strong></td><td>Signal de grille (TOR)</td><td>Signal de grille</td><td>Hacheur, onduleur haute fréquence</td></tr>
+    </table>
+  </div>
+  <div class="grid-2">
+    <div class="callout trap">
+      <div class="callout-title">⚠️ Règles de connexion</div>
+      <p><strong>Jamais court-circuiter une source de tension.</strong><br>Un court-circuit sur une source de tension idéale produit un courant infini.</p>
+      <p style="margin-top:.5rem"><strong>Jamais ouvrir une source de courant.</strong><br>L'ouverture d'une source de courant idéale produit une tension infinie (arc électrique).</p>
+    </div>
+    <div class="callout tip">
+      <div class="callout-title">⚡ Cellule de commutation</div>
+      <p>Une <strong>cellule de commutation</strong> est un groupement d'interrupteurs qui établit/interrompt la liaison entre source et récepteur.</p>
+      <p style="margin-top:.5rem">Deux types de commutation :</p>
+      <ul style="margin-left:1.5rem;font-size:.9rem">
+        <li><strong>Commandée</strong> : envoi d'un signal sur la commande (MOSFET, IGBT, thyristor)</li>
+        <li><strong>Spontanée</strong> : passage par zéro de tension (fermeture) ou de courant (ouverture) — diode</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📊 Rendement et pertes</div>
+    <p>Le <strong>rendement</strong> η d'un convertisseur est défini par :</p>
+    <div class="formula">η = <span class="hl">Puissance utile (sortie)</span> / <span class="hl">Puissance reçue (entrée)</span> = P<sub>s</sub> / (P<sub>s</sub> + P<sub>pertes</sub>)</div>
+    <p>Les pertes se décomposent en deux catégories :</p>
+    <div class="grid-2">
+      <div>
+        <h4 style="color:var(--coral)">Pertes de conduction</h4>
+        <p style="font-size:.9rem">Liées à la résistance à l'état passant des semi-conducteurs : P<sub>cond</sub> = R<sub>ds(on)</sub> · I<sub>eff</sub>² (MOSFET) ou V<sub>ce(sat)</sub> · I<sub>moy</sub> (IGBT, thyristor).</p>
+      </div>
+      <div>
+        <h4 style="color:var(--amber)">Pertes de commutation</h4>
+        <p style="font-size:.9rem">Liées aux transitions ON/OFF : P<sub>sw</sub> ≈ ½ · V · I · (t<sub>on</sub> + t<sub>off</sub>) · f<sub>sw</sub>. Elles augmentent avec la fréquence de découpage.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULE 1 : HACHEURS ==================== -->
+<section class="module" id="m1">
+  <h2 class="module-title">Module 1 — Hacheurs (DC → DC)</h2>
+  <p class="module-subtitle">Hacheur dévolteur (Buck) et survolteur (Boost) — analyse complète en CCM et DCM.</p>
+  <div class="btn-group">
+    <button class="btn primary" id="btn-buck" onclick="setConverter('buck')">🔻 Buck (Dévolteur)</button>
+    <button class="btn" id="btn-boost" onclick="setConverter('boost')">🔺 Boost (Survolteur)</button>
+  </div>
+  <div class="card">
+    <div class="card-title">⚡ Schéma de principe animé</div>
+    <div class="svg-wrap" id="schema-wrap">
+      <svg id="converter-schema" viewBox="0 0 700 320" width="700"></svg>
+    </div>
+    <div class="btn-group" style="margin-top:1rem">
+      <button class="btn" id="btn-play" onclick="togglePlay()">▶ Lecture</button>
+      <button class="btn" onclick="stepPhase()">⏭ Pas-à-pas</button>
+      <span style="align-self:center;color:var(--muted);font-size:.85rem">Vitesse :</span>
+      <input type="range" id="speed-slider" min="0.2" max="3" step="0.1" value="1" style="width:100px;accent-color:var(--cyan)" oninput="setSpeed(this.value)">
+      <span id="speed-val" style="color:var(--cyan);font-family:monospace">1.0×</span>
+    </div>
+    <p id="phase-indicator" style="text-align:center;font-weight:600;color:var(--emerald);margin-top:.5rem"></p>
+  </div>
+  <div class="card">
+    <div class="card-title">🎚️ Paramètres du montage</div>
+    <div class="grid-2">
+      <div>
+        <div class="slider-row"><label>Tension Ve</label><input type="range" id="s-ve" min="5" max="100" value="24" step="1" oninput="updateParams()"><span class="val" id="v-ve">24 V</span></div>
+        <div class="slider-row"><label>Rapport cyclique α</label><input type="range" id="s-alpha" min="0.05" max="0.95" value="0.4" step="0.01" oninput="updateParams()"><span class="val" id="v-alpha">0.40</span></div>
+        <div class="slider-row"><label>Fréquence f</label><input type="range" id="s-f" min="10" max="200" value="50" step="5" oninput="updateParams()"><span class="val" id="v-f">50 kHz</span></div>
+      </div>
+      <div>
+        <div class="slider-row"><label>Inductance L</label><input type="range" id="s-L" min="10" max="500" value="100" step="10" oninput="updateParams()"><span class="val" id="v-L">100 µH</span></div>
+        <div class="slider-row"><label>Capacité C</label><input type="range" id="s-C" min="10" max="500" value="100" step="10" oninput="updateParams()"><span class="val" id="v-C">100 µF</span></div>
+        <div class="slider-row"><label>Charge R</label><input type="range" id="s-R" min="1" max="50" value="10" step="0.5" oninput="updateParams()"><span class="val" id="v-R">10 Ω</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📊 Grandeurs calculées en temps réel <span class="badge ccm" id="regime-badge">CCM</span></div>
+    <div class="val-grid" id="values-grid"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📈 Chronogrammes synchronisés</div>
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem">Tous les signaux sont tracés sur le même axe temporel (0, αT, T, 2T).</p>
+    <div class="canvas-wrap"><canvas id="chrono-canvas" width="1100" height="900"></canvas></div>
+  </div>
+  <h3>📐 Démonstrations Mathématiques (pas à pas)</h3>
+  <details class="demo">
+    <summary>Loi des mailles et loi des nœuds sur chaque intervalle (Buck)</summary>
+    <div class="demo-body">
+      <p><strong>Phase 1 : 0 ≤ t &lt; αT — Interrupteur K fermé, diode D bloquée</strong></p>
+      <div class="step"><span class="step-n">Étape 1 — Loi des mailles</span>
+        <div class="formula">Ve = v<sub>K</sub> + v<sub>L</sub> + v<sub>s</sub></div>
+        K étant fermé (parfait) : v<sub>K</sub> = 0<br>Donc : <span class="hl">v<sub>L</sub> = Ve − Vs</span>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Loi des nœuds</span>
+        <div class="formula">i<sub>L</sub> = i<sub>K</sub> + i<sub>D</sub> et i<sub>D</sub> = 0 (D bloquée)</div>
+        Donc : <span class="hl">i<sub>K</sub> = i<sub>L</sub></span> et i<sub>C</sub> = i<sub>L</sub> − i<sub>s</sub>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Équation différentielle</span>
+        <div class="formula">v<sub>L</sub> = L · di<sub>L</sub>/dt = Ve − Vs ⇒ di<sub>L</sub>/dt = (Ve − Vs)/L</div>
+        Intégration : <span class="hl">i<sub>L</sub>(t) = i<sub>L</sub>(0) + (Ve − Vs)/L · t</span> — croissance linéaire
+      </div>
+      <hr style="border-color:var(--border);margin:1rem 0">
+      <p><strong>Phase 2 : αT ≤ t &lt; T — Interrupteur K ouvert, diode D passante (roue libre)</strong></p>
+      <div class="step"><span class="step-n">Étape 4 — Loi des mailles</span>
+        K ouvert ⇒ i<sub>K</sub> = 0, le courant i<sub>L</sub> se poursuit par D<br>
+        <div class="formula">0 = v<sub>L</sub> + v<sub>s</sub> ⇒ <span class="hl">v<sub>L</sub> = −Vs</span></div>
+      </div>
+      <div class="step"><span class="step-n">Étape 5 — Équation différentielle</span>
+        <div class="formula">di<sub>L</sub>/dt = −Vs/L ⇒ i<sub>L</sub>(t) = Imax − Vs/L · (t − αT)</div>
+        — décroissance linéaire
+      </div>
+      <div class="step"><span class="step-n">Étape 6 — Loi des nœuds</span>
+        <div class="formula">i<sub>D</sub> = i<sub>L</sub>, i<sub>K</sub> = 0, i<sub>C</sub> = i<sub>L</sub> − i<sub>s</sub></div>
+      </div>
+    </div>
+  </details>
+  <details class="demo">
+    <summary>Démonstration : Vs = α·Ve (Buck) par la condition ⟨vL⟩ = 0</summary>
+    <div class="demo-body">
+      <div class="step"><span class="step-n">Étape 1 — Condition de régime permanent</span>
+        <p>En régime permanent, l'inductance ne stocke pas d'énergie nette sur une période : la tension moyenne à ses bornes est nulle.</p>
+        <div class="formula">⟨v<sub>L</sub>⟩ = (1/T) ∫₀ᵀ v<sub>L</sub>(t) dt = 0</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Expression de vL sur chaque intervalle</span>
+        <div class="formula">v<sub>L</sub>(t) = Ve − Vs sur [0, αT] &nbsp;&nbsp;et&nbsp;&nbsp; v<sub>L</sub>(t) = −Vs sur [αT, T]</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Calcul de la moyenne</span>
+        <div class="formula">⟨v<sub>L</sub>⟩ = (1/T) [ (Ve − Vs)·αT + (−Vs)·(1−α)T ] = 0</div>
+        <div class="formula">⇔ (Ve − Vs)·α − Vs·(1−α) = 0</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 4 — Résolution</span>
+        <div class="formula">α·Ve − α·Vs − Vs + α·Vs = 0 ⇒ α·Ve = Vs</div>
+        <div class="formula" style="border-left-color:var(--emerald)"><span class="hl" style="color:var(--emerald)">Vs = α · Ve</span> → gain G = Vs/Ve = α ∈]0,1[</div>
+        <p style="margin-top:.5rem">Comme 0 &lt; α &lt; 1, on a Vs &lt; Ve : c'est bien un <strong>hacheur dévolteur (Buck)</strong>.</p>
+      </div>
+    </div>
+  </details>
+  <details class="demo">
+    <summary>Démonstration : Vs = Ve/(1−α) (Boost) par ⟨vL⟩ = 0</summary>
+    <div class="demo-body">
+      <div class="step"><span class="step-n">Étape 1 — Topologie Boost</span>
+        <p>Dans le Boost, l'inductance est en série avec la source. Phase 1 (K fermé) : L est court-circuitée par K, v<sub>L</sub> = Ve. Phase 2 (K ouvert) : L décharge dans la charge via D, v<sub>L</sub> = Ve − Vs.</p>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Condition ⟨vL⟩ = 0</span>
+        <div class="formula">⟨v<sub>L</sub>⟩ = (1/T)[ Ve·αT + (Ve − Vs)(1−α)T ] = 0</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Résolution</span>
+        <div class="formula">α·Ve + (1−α)·Ve − (1−α)·Vs = 0</div>
+        <div class="formula">Ve·[α + 1 − α] = (1−α)·Vs ⇒ Ve = (1−α)·Vs</div>
+        <div class="formula" style="border-left-color:var(--emerald)"><span class="hl" style="color:var(--emerald)">Vs = Ve / (1−α)</span> → gain G = 1/(1−α) ∈]1,+∞[</div>
+        <p style="margin-top:.5rem">Comme 0 &lt; α &lt; 1, on a Vs &gt; Ve : c'est bien un <strong>hacheur survolteur (Boost)</strong>.</p>
+      </div>
+    </div>
+  </details>
+  <details class="demo">
+    <summary>Calcul de ΔIL (ondulation du courant inductif)</summary>
+    <div class="demo-body">
+      <div class="step"><span class="step-n">Étape 1 — Pente pendant la phase 1 (Buck)</span>
+        <div class="formula">di<sub>L</sub>/dt = (Ve − Vs)/L</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Variation pendant αT</span>
+        <div class="formula">ΔI<sub>L</sub> = (Ve − Vs)/L · αT = Ve·(1−α)·α/(L·f)</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Vérification par la phase 2</span>
+        <div class="formula">ΔI<sub>L</sub> = Vs/L · (1−α)T = α·Ve/L · (1−α)/f = Ve·α·(1−α)/(L·f) ✓</div>
+      </div>
+      <div class="step"><span class="step-n">Résultat</span>
+        <div class="formula" style="border-left-color:var(--emerald)">ΔI<sub>L</sub> = <span class="hl" style="color:var(--emerald)">Ve·α·(1−α) / (L·f)</span> (Buck)</div>
+        <div class="formula">ΔI<sub>L</sub> = Ve·α / (L·f) (Boost, phase 1 : vL = Ve)</div>
+      </div>
+      <div class="callout tip">
+        <div class="callout-title">⚡ Astuce de calcul rapide</div>
+        <p>ΔIL est maximal pour α = 0.5 (Buck) : ΔI<sub>L,max</sub> = Ve/(4·L·f). C'est le pire cas pour le dimensionnement de L.</p>
+      </div>
+    </div>
+  </details>
+  <details class="demo">
+    <summary>Calcul de ΔVc (ondulation de tension de sortie)</summary>
+    <div class="demo-body">
+      <div class="step"><span class="step-n">Étape 1 — Courant du condensateur</span>
+        <p>i<sub>C</sub> = i<sub>L</sub> − i<sub>s</sub>. Comme i<sub>s</sub> ≈ Vs/R = constant (lissage), i<sub>C</sub> est un triangle centré sur 0.</p>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Aire triangulaire</span>
+        <p>Le condenseur se charge pendant la moitié de la période où i<sub>L</sub> &gt; i<sub>s</sub>, et se décharge pendant l'autre moitié. L'ondulation ΔVc est l'aire d'un des deux triangles divisée par C.</p>
+        <div class="formula">ΔVc = (1/C) · Aire du triangle = (1/C) · ½ · (T/2) · (ΔI<sub>L</sub>/2)</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Résultat</span>
+        <div class="formula" style="border-left-color:var(--emerald)">ΔVc = ΔI<sub>L</sub> / (8·f·C) (Buck)</div>
+        <p style="margin-top:.5rem">Forme équivalente : ΔVc = Ve·α·(1−α) / (8·L·C·f²)</p>
+      </div>
+    </div>
+  </details>
+  <details class="demo">
+    <summary>Valeur efficace de iL, iK, iD par calcul intégral</summary>
+    <div class="demo-body">
+      <div class="step"><span class="step-n">Étape 1 — iL en CCM (triangle)</span>
+        <p>i<sub>L</sub>(t) est une fonction triangulaire entre Imin et Imax. Sa valeur moyenne :</p>
+        <div class="formula">⟨i<sub>L</sub>⟩ = (Imax + Imin)/2 = I<sub>s</sub> (Buck) ou I<sub>s</sub>/(1−α) (Boost)</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Valeur efficace de iL</span>
+        <div class="formula">I<sub>L,eff</sub>² = (1/T) ∫₀ᵀ i<sub>L</sub>² dt</div>
+        <p>Pour un triangle entre Imin et Imax :</p>
+        <div class="formula">I<sub>L,eff</sub>² = (Imax² + Imax·Imin + Imin²)/3</div>
+        <p>Si ΔIL ≪ Imoy : I<sub>L,eff</sub> ≈ ⟨i<sub>L</sub>⟩</p>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Valeur efficace de iK (Buck)</span>
+        <p>i<sub>K</sub> = i<sub>L</sub> pendant αT, nul pendant (1−α)T :</p>
+        <div class="formula">I<sub>K,eff</sub>² = (1/T) ∫₀^{αT} i<sub>L</sub>² dt = α · I<sub>L,eff</sub>² (approx.)</div>
+        <div class="formula">I<sub>K,eff</sub> ≈ √α · I<sub>L,eff</sub></div>
+      </div>
+      <div class="step"><span class="step-n">Étape 4 — Valeur efficace de iD (Buck)</span>
+        <div class="formula">I<sub>D,eff</sub> ≈ √(1−α) · I<sub>L,eff</sub></div>
+      </div>
+      <div class="step"><span class="step-n">Étape 5 — Valeurs moyennes</span>
+        <div class="formula">⟨i<sub>K</sub>⟩ = α · ⟨i<sub>L</sub>⟩ &nbsp;&nbsp;|&nbsp;&nbsp; ⟨i<sub>D</sub>⟩ = (1−α) · ⟨i<sub>L</sub>⟩</div>
+      </div>
+    </div>
+  </details>
+  <details class="demo">
+    <summary>Condition limite CCM/DCM : L critique et α critique</summary>
+    <div class="demo-body">
+      <div class="step"><span class="step-n">Étape 1 — Condition de limite</span>
+        <p>Le mode discontinu (DCM) apparaît lorsque Imin = 0, c'est-à-dire quand le courant s'annule avant la fin de la période.</p>
+        <div class="formula">Imin = ⟨i<sub>L</sub>⟩ − ΔI<sub>L</sub>/2 = 0</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Expression de ⟨iL⟩ (Buck)</span>
+        <div class="formula">⟨i<sub>L</sub>⟩ = I<sub>s</sub> = Vs/R = α·Ve/R</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Condition Imin = 0</span>
+        <div class="formula">α·Ve/R = ΔI<sub>L</sub>/2 = Ve·α·(1−α)/(2·L·f)</div>
+        <div class="formula">⇔ 1/R = (1−α)/(2·L·f) ⇔ L = R·(1−α)/(2·f)</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 4 — Inductance critique</span>
+        <div class="formula" style="border-left-color:var(--emerald)">L<sub>crit</sub> = R·(1−α) / (2·f) (Buck)</div>
+        <p>Si L &gt; L<sub>crit</sub> → CCM &nbsp;|&nbsp; Si L &lt; L<sub>crit</sub> → DCM</p>
+      </div>
+      <div class="step"><span class="step-n">Étape 5 — Boost</span>
+        <div class="formula">L<sub>crit</sub> = R·(1−α)² / (2·f) (Boost)</div>
+      </div>
+    </div>
+  </details>
+  <details class="demo">
+    <summary>Démonstration complète de Vs/Ve en mode DCM (Buck)</summary>
+    <div class="demo-body">
+      <div class="step"><span class="step-n">Étape 1 — Phases du DCM</span>
+        <p>Phase 1 [0, αT] : K fermé, iL croît de 0 à Imax.<br>Phase 2 [αT, t₁] : K ouvert, D conduit, iL décroît de Imax à 0.<br>Phase 3 [t₁, T] : K et D bloqués, iL = 0.</p>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Imax en fin de phase 1</span>
+        <div class="formula">Imax = (Ve − Vs)/L · αT</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Temps de descente (phase 2)</span>
+        <p>Pendant la phase 2, v<sub>L</sub> = −Vs donc diL/dt = −Vs/L. Le temps pour retourner à 0 :</p>
+        <div class="formula">t₂ = Imax·L/Vs = (Ve − Vs)·αT/Vs</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 4 — Condition de périodicité</span>
+        <p>En DCM, t₂ &lt; (1−α)T. La condition de régime permanent impose que le courant revienne à 0 avant T :</p>
+        <div class="formula">αT + t₂ ≤ T</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 5 — Valeur moyenne du courant</span>
+        <p>L'aire du triangle de courant sur une période est : Aire = ½ · Imax · (αT + t₂). La valeur moyenne :</p>
+        <div class="formula">⟨i<sub>L</sub>⟩ = ½ · Imax · (α + (Ve−Vs)·α/Vs) = I<sub>s</sub> = Vs/R</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 6 — Résolution pour Vs</span>
+        <p>En substituant Imax et en simplifiant (algèbre fastidieuse mais directe), on obtient une équation quadratique en Vs. La simulation numérique ci-dessus résout cette équation exacte par itération.</p>
+      </div>
+    </div>
+  </details>
+  <div class="callout trap">
+    <div class="callout-title">⚠️ Piège d'examen frequent</div>
+    <p>Ne pas confondre <strong>ΔIL</strong> (ondulation crête-crête du courant) et <strong>Imax</strong>. Écrire toujours : Imax = ⟨iL⟩ + ΔIL/2 et Imin = ⟨iL⟩ − ΔIL/2.</p>
+    <p style="margin-top:.5rem">Autre piège : en Boost, ⟨iD⟩ = I<sub>s</sub> (le courant moyen de la diode est égal au courant de charge), alors qu'en Buck ⟨iD⟩ = (1−α)·I<sub>s</sub>.</p>
+  </div>
+  <div class="callout formula-recap">
+    <div class="callout-title">📋 Formulaire récapitulatif — Hacheurs</div>
+    <table style="margin:0">
+      <tr><th>Grandeur</th><th>Buck</th><th>Boost</th></tr>
+      <tr><td>Gain Vs/Ve</td><td style="color:var(--emerald)">α</td><td style="color:var(--emerald)">1/(1−α)</td></tr>
+      <tr><td>ΔIL</td><td>Ve·α(1−α)/(L·f)</td><td>Ve·α/(L·f)</td></tr>
+      <tr><td>ΔVc</td><td>ΔIL/(8·f·C)</td><td>α·I<sub>s</sub>/(f·C)</td></tr>
+      <tr><td>L critique</td><td>R(1−α)/(2f)</td><td>R(1−α)²/(2f)</td></tr>
+      <tr><td>⟨iK⟩</td><td>α·I<sub>s</sub></td><td>α·I<sub>L</sub></td></tr>
+      <tr><td>⟨iD⟩</td><td>(1−α)·I<sub>s</sub></td><td>I<sub>s</sub></td></tr>
+      <tr><td>V max interrupteur</td><td>Vs</td><td>Vs</td></tr>
+      <tr><td>V max diode</td><td>Ve</td><td>Vs</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== MODULE 2 : REDRESSEURS ==================== -->
+<section class="module" id="m2">
+  <h2 class="module-title">Module 2 — Redresseurs Monophasés (AC → DC)</h2>
+  <p class="module-subtitle">Pont double alternance PD2 à diodes et à thyristors.</p>
+  <div class="btn-group">
+    <button class="btn primary" id="btn-pd2-diodes" onclick="setRectifier('diodes')">📿 PD2 à Diodes</button>
+    <button class="btn" id="btn-pd2-thy" onclick="setRectifier('thyristors')">🎛️ PD2 à Thyristors</button>
+    <button class="btn primary" id="btn-charge-r" onclick="setRectLoad('R')">Charge R</button>
+    <button class="btn" id="btn-charge-rl" onclick="setRectLoad('RL')">Charge RL inductive</button>
+  </div>
+  <div class="card">
+    <div class="card-title">⚡ Pont PD2 — schéma animé</div>
+    <div class="svg-wrap"><svg id="rectifier-schema" viewBox="0 0 700 400" width="700"></svg></div>
+    <p id="rect-phase-indicator" style="text-align:center;font-weight:600;color:var(--emerald)"></p>
+  </div>
+  <div class="card">
+    <div class="card-title">🎚️ Paramètres</div>
+    <div class="grid-2">
+      <div>
+        <div class="slider-row"><label>Tension efficace V</label><input type="range" id="r-veff" min="50" max="400" value="230" step="5" oninput="updateRectParams()"><span class="val" id="v-veff">230 V</span></div>
+        <div class="slider-row"><label>Fréquence f</label><input type="range" id="r-f" min="25" max="100" value="50" step="1" oninput="updateRectParams()"><span class="val" id="v-rf">50 Hz</span></div>
+        <div class="slider-row" id="row-alpha" style="display:none"><label>Angle α (thyristors)</label><input type="range" id="r-alpha" min="0" max="180" value="0" step="5" oninput="updateRectParams()"><span class="val" id="v-ralpha">0°</span></div>
+      </div>
+      <div>
+        <div class="slider-row"><label>Résistance R</label><input type="range" id="r-R" min="1" max="200" value="10" step="1" oninput="updateRectParams()"><span class="val" id="v-rR">10 Ω</span></div>
+        <div class="slider-row"><label>Inductance L</label><input type="range" id="r-L" min="1" max="500" value="100" step="10" oninput="updateRectParams()"><span class="val" id="v-rL">100 mH</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📊 Grandeurs calculées</div>
+    <div class="val-grid" id="rect-values-grid"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📈 Chronogrammes synchronisés</div>
+    <div class="canvas-wrap"><canvas id="rect-canvas" width="1100" height="800"></canvas></div>
+  </div>
+  <h3>📐 Démonstrations Mathématiques</h3>
+  <details class="demo">
+    <summary>Calcul intégral de ⟨Vs⟩ = (2·Vmax/π) pour le PD2 à diodes</summary>
+    <div class="demo-body">
+      <div class="step"><span class="step-n">Étape 1 — Expression de vs(t)</span>
+        <p>Le pont PD2 redresse les deux alternances. Sur une demi-période π :</p>
+        <div class="formula">vs(θ) = Vmax·|sin θ| &nbsp;avec θ = ωt</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Période de vs</span>
+        <p>vs est périodique de période π (double alternance → fréquence doublée : 2f = 100 Hz pour f = 50 Hz).</p>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Calcul de la valeur moyenne</span>
+        <div class="formula">⟨Vs⟩ = (1/π) ∫₀^π Vmax·sin θ dθ = (Vmax/π)·[−cos θ]₀^π</div>
+        <div class="formula">= (Vmax/π)·(−cos π + cos 0) = (Vmax/π)·(1 + 1)</div>
+        <div class="formula" style="border-left-color:var(--emerald)"><span class="hl" style="color:var(--emerald)">⟨Vs⟩ = 2·Vmax/π = 2·√2·V/π ≈ 0.9·V</span></div>
+      </div>
+    </div>
+  </details>
+  <details class="demo">
+    <summary>Calcul de ⟨Vs⟩ = (2·Vmax/π)·cos(α) pour le PD2 à thyristors (charge RL)</summary>
+    <div class="demo-body">
+      <div class="step"><span class="step-n">Étape 1 — Conduction avec angle d'amorçage α</span>
+        <p>Sur charge fortement inductive, le courant est continu et constant (I constant). Les thyristors sont amorcés avec un retard α.</p>
+        <div class="formula">vs(θ) = Vmax·sin θ pour θ ∈ [α, π+α]</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Calcul de la moyenne sur π</span>
+        <div class="formula">⟨Vs⟩ = (1/π) ∫_α^{π+α} Vmax·sin θ dθ = (Vmax/π)·[−cos θ]_α^{π+α}</div>
+        <div class="formula">= (Vmax/π)·(−cos(π+α) + cos α) = (Vmax/π)·(cos α + cos α)</div>
+        <div class="formula" style="border-left-color:var(--emerald)"><span class="hl" style="color:var(--emerald)">⟨Vs⟩ = (2·Vmax/π)·cos α</span></div>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Interprétation</span>
+        <p>Pour α = 0 : ⟨Vs⟩ = 2Vmax/π (max). Pour α = 90° : ⟨Vs⟩ = 0. Pour α &gt; 90° : ⟨Vs⟩ &lt; 0 → <strong>mode onduleur</strong> (énergie restituée vers le réseau si charge active E).</p>
+      </div>
+    </div>
+  </details>
+  <details class="demo">
+    <summary>Calcul de ⟨Vs⟩ = (Vmax/π)·(1 + cos α) pour le PD2 à thyristors (charge R)</summary>
+    <div class="demo-body">
+      <div class="step"><span class="step-n">Étape 1 — Conduction sur charge résistive</span>
+        <p>Sur charge R, le courant s'annule avec la tension. Chaque thyristor ne conduit que pendant une demi-alternance, à partir de α.</p>
+        <div class="formula">vs(θ) = Vmax·sin θ pour θ ∈ [α, π] (alternance positive)<br>vs(θ) = Vmax·sin θ pour θ ∈ [π+α, 2π] (alternance négative redressée)</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Calcul sur une période 2π</span>
+        <div class="formula">⟨Vs⟩ = (1/2π) · 2 · ∫_α^π Vmax·sin θ dθ = (Vmax/π)·[−cos θ]_α^π</div>
+        <div class="formula">= (Vmax/π)·(−cos π + cos α) = (Vmax/π)·(1 + cos α)</div>
+        <div class="formula" style="border-left-color:var(--emerald)"><span class="hl" style="color:var(--emerald)">⟨Vs⟩ = (Vmax/π)·(1 + cos α)</span></div>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Vérification</span>
+        <p>Pour α = 0 : ⟨Vs⟩ = 2Vmax/π ✓ (retrouve le cas diode). Pour α = π : ⟨Vs⟩ = 0 ✓.</p>
+      </div>
+    </div>
+  </details>
+  <details class="demo">
+    <summary>Calcul de Vs_eff et du facteur de forme</summary>
+    <div class="demo-body">
+      <div class="step"><span class="step-n">Étape 1 — Valeur efficace en PD2 diodes</span>
+        <div class="formula">Vs_eff² = (1/π) ∫₀^π Vmax²·sin²θ dθ = (Vmax²/π) · (π/2) = Vmax²/2</div>
+        <div class="formula" style="border-left-color:var(--emerald)">Vs_eff = Vmax/√2 = V (valeur efficace du réseau !)</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Facteur de forme</span>
+        <div class="formula">F = Vs_eff / ⟨Vs⟩ = (Vmax/√2) / (2Vmax/π) = π/(2√2) ≈ 1.11</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Taux d'ondulation</span>
+        <p>Numériquement : τ ≈ 0.48 pour le PD2 à diodes (ondulation importante sans filtrage).</p>
+      </div>
+    </div>
+  </details>
+  <details class="demo">
+    <summary>Calcul de ⟨ID⟩ = ⟨Is⟩/2 et ID_eff = Is_eff/√2</summary>
+    <div class="demo-body">
+      <div class="step"><span class="step-n">Étape 1 — Répartion du courant</span>
+        <p>Dans le pont PD2, chaque diode (ou paire de thyristors) conduit pendant une demi-période sur deux. Le courant de charge Is se partage entre les deux branches.</p>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Valeur moyenne dans une diode</span>
+        <div class="formula">⟨i_D1⟩ = (1/2π) ∫₀^π i_s dθ = (1/2) · ⟨i_s⟩</div>
+        <div class="formula" style="border-left-color:var(--emerald)">⟨i_D⟩ = ⟨i_s⟩/2</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Valeur efficace dans une diode</span>
+        <div class="formula">I_D,eff² = (1/2π) ∫₀^π i_s² dθ = (1/2) · I_s,eff²</div>
+        <div class="formula" style="border-left-color:var(--emerald)">I_D,eff = I_s,eff/√2</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 4 — Conséquence pour le dimensionnement</span>
+        <p>Le thyristor/diode doit supporter un courant efficace I_s,eff/√2 et un courant moyen I_s/2. La tension inverse maximale (PIV) est Vmax = √2·V.</p>
+      </div>
+    </div>
+  </details>
+  <div class="callout trap">
+    <div class="callout-title">⚠️ Piège d'examen frequent</div>
+    <p>Ne pas confondre les expressions de ⟨Vs⟩ selon la charge :</p>
+    <ul style="margin-left:1.5rem">
+      <li><strong>Charge R</strong> (thyristors) : ⟨Vs⟩ = (Vmax/π)(1 + cos α)</li>
+      <li><strong>Charge RL fortement inductive</strong> : ⟨Vs⟩ = (2Vmax/π)·cos α</li>
+      <li><strong>Diodes (toute charge)</strong> : ⟨Vs⟩ = 2Vmax/π</li>
+    </ul>
+    <p style="margin-top:.5rem">La fréquence de la tension redressée est <strong>2f</strong> (double alternance), pas f.</p>
+  </div>
+  <div class="callout formula-recap">
+    <div class="callout-title">📋 Formulaire récapitulatif — PD2</div>
+    <table style="margin:0">
+      <tr><th>Grandeur</th><th>Expression</th></tr>
+      <tr><td>⟨Vs⟩ diodes</td><td style="color:var(--emerald)">2·Vmax/π ≈ 0.9·V</td></tr>
+      <tr><td>⟨Vs⟩ thyristors charge RL</td><td>(2·Vmax/π)·cos α</td></tr>
+      <tr><td>⟨Vs⟩ thyristors charge R</td><td>(Vmax/π)·(1 + cos α)</td></tr>
+      <tr><td>Vs_eff (diodes)</td><td>Vmax/√2 = V</td></tr>
+      <tr><td>Facteur de forme F</td><td>π/(2√2) ≈ 1.11</td></tr>
+      <tr><td>⟨iD⟩</td><td>⟨is⟩/2</td></tr>
+      <tr><td>ID_eff</td><td>Is_eff/√2</td></tr>
+      <tr><td>PIV (tension inverse max)</td><td>Vmax = √2·V</td></tr>
+      <tr><td>Fréquence de sortie</td><td>2f</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== MODULE 3 : ONDULEURS ==================== -->
+<section class="module" id="m3">
+  <h2 class="module-title">Module 3 — Onduleur Monophasé en Pont Complet (DC → AC)</h2>
+  <p class="module-subtitle">Pont en H avec commutation symétrique et décalée, charge R et RL.</p>
+  <div class="btn-group">
+    <button class="btn primary" onclick="setInverterMode('sym')">⏱️ Commande symétrique</button>
+    <button class="btn" onclick="setInverterMode('dec')">🔀 Commande décalée (β)</button>
+    <button class="btn primary" onclick="setInvLoad('R')">Charge R</button>
+    <button class="btn" onclick="setInvLoad('RL')">Charge RL</button>
+  </div>
+  <div class="card">
+    <div class="card-title">⚡ Pont en H — schéma animé</div>
+    <div class="svg-wrap"><svg id="inverter-schema" viewBox="0 0 700 420" width="700"></svg></div>
+    <p id="inv-phase-indicator" style="text-align:center;font-weight:600;color:var(--emerald)"></p>
+  </div>
+  <div class="card">
+    <div class="card-title">🎚️ Paramètres</div>
+    <div class="grid-2">
+      <div>
+        <div class="slider-row"><label>Tension continue E</label><input type="range" id="i-E" min="10" max="500" value="200" step="10" oninput="updateInvParams()"><span class="val" id="v-iE">200 V</span></div>
+        <div class="slider-row"><label>Fréquence f</label><input type="range" id="i-f" min="10" max="100" value="50" step="1" oninput="updateInvParams()"><span class="val" id="v-if">50 Hz</span></div>
+        <div class="slider-row" id="row-beta" style="display:none"><label>Angle de décalage β</label><input type="range" id="i-beta" min="0" max="180" value="90" step="5" oninput="updateInvParams()"><span class="val" id="v-ibeta">90°</span></div>
+      </div>
+      <div>
+        <div class="slider-row"><label>Résistance R</label><input type="range" id="i-R" min="1" max="100" value="10" step="1" oninput="updateInvParams()"><span class="val" id="v-iR">10 Ω</span></div>
+        <div class="slider-row"><label>Inductance L</label><input type="range" id="i-L" min="1" max="500" value="50" step="5" oninput="updateInvParams()"><span class="val" id="v-iL">50 mH</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📊 Grandeurs calculées</div>
+    <div class="val-grid" id="inv-values-grid"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📈 Chronogrammes synchronisés</div>
+    <div class="canvas-wrap"><canvas id="inv-canvas" width="1100" height="800"></canvas></div>
+  </div>
+  <h3>📐 Démonstrations Mathématiques</h3>
+  <details class="demo">
+    <summary>Démonstration : Vs_eff = E en commande symétrique</summary>
+    <div class="demo-body">
+      <div class="step"><span class="step-n">Étape 1 — Forme de vs(t) en commande symétrique</span>
+        <p>En commande symétrique (pleine onde), les diagonales K1/K4 et K2/K3 sont commandées en opposition : vs(t) est un créneau bipolaire de ±E.</p>
+        <div class="formula">vs(t) = +E sur [0, T/2] &nbsp;et&nbsp; vs(t) = −E sur [T/2, T]</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Calcul de la valeur efficace</span>
+        <div class="formula">Vs_eff² = (1/T)[ ∫₀^{T/2} E² dt + ∫_{T/2}^T (−E)² dt ] = (1/T)·E²·T = E²</div>
+        <div class="formula" style="border-left-color:var(--emerald)"><span class="hl" style="color:var(--emerald)">Vs_eff = E</span></div>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Valeur moyenne</span>
+        <div class="formula">⟨Vs⟩ = (1/T)[E·T/2 − E·T/2] = 0 ✓ (signal alternatif sans composante continue)</div>
+      </div>
+    </div>
+  </details>
+  <details class="demo">
+    <summary>Résolution de L·di/dt + R·i = ±E sur charge RL</summary>
+    <div class="demo-body">
+      <div class="step"><span class="step-n">Étape 1 — Équation différentielle</span>
+        <p>Sur chaque demi-période, la tension de charge est constante (±E) :</p>
+        <div class="formula">L·di/dt + R·i = E &nbsp;(demi-période positive)</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Solution générale</span>
+        <p>Solution de l'équation homogène + particulière :</p>
+        <div class="formula">i(t) = I<sub>∞</sub> + (I₀ − I<sub>∞</sub>)·e^(−t/τ) &nbsp;avec I<sub>∞</sub> = E/R et τ = L/R</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Condition de régime permanent</span>
+        <p>En régime permanent, i(T/2) = −i(0) par symétrie half-wave. En posant Imax = i(0) :</p>
+        <div class="formula">i(T/2) = −E/R + (Imax + E/R)·e^(−T/2τ) = −Imax</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 4 — Expression de Imax et Imin</span>
+        <div class="formula">Imax = (E/R)·(1 − e^(−T/2τ)) / (1 + e^(−T/2τ)) = (E/R)·tanh(T/(4τ))</div>
+        <div class="formula" style="border-left-color:var(--emerald)">Imax = −Imin = (E/R)·tanh(T·R/(4L))</div>
+        <p style="margin-top:.5rem">Si T/2 ≫ τ (forte inductance) : Imax → E/R (courant presque constant).<br>Si T/2 ≪ τ : Imax → E·T/(4L) (courant triangulaire).</p>
+      </div>
+    </div>
+  </details>
+  <details class="demo">
+    <summary>Décomposition en série de Fourier de vs(t) — harmoniques impairs</summary>
+    <div class="demo-body">
+      <div class="step"><span class="step-n">Étape 1 — Fonction créneau impaire</span>
+        <p>vs(t) est impaire et a une symétrie half-wave : vs(t + T/2) = −vs(t). Seuls les harmoniques <strong>impairs</strong> sont présents, et la valeur moyenne est nulle.</p>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Calcul des coefficients</span>
+        <div class="formula">vs(t) = Σ bₙ·sin(n·ωt) &nbsp;avec bₙ = (4/T) ∫₀^{T/2} E·sin(n·ωt) dt</div>
+        <div class="formula">bₙ = (4E/(n·π))·[1 − cos(n·π)] = 4E/(n·π) pour n impair, 0 pour n pair</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Développement</span>
+        <div class="formula">vs(t) = (4E/π)·[ sin(ωt) + (1/3)·sin(3ωt) + (1/5)·sin(5ωt) + ... ]</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 4 — Valeur efficace du fondamental</span>
+        <div class="formula">V1_eff = (4E/π)/√2 = (2√2/π)·E ≈ 0.9·E</div>
+        <div class="formula">Vs_eff = E → THD = √(Vs_eff² − V1_eff²)/V1_eff = √(π²/8 − 1) ≈ 0.483 (48.3%)</div>
+      </div>
+    </div>
+  </details>
+  <div class="callout trap">
+    <div class="callout-title">⚠️ Piège d'examen frequent</div>
+    <p>Les <strong>diodes de roue libre</strong> (antiparallèles) sont indispensables sur charge RL : elles fournissent un chemin au courant inductif quand l'interrupteur se bloque, et permettent la <strong>restitution d'énergie vers la source</strong> (zones négatives de ie(t)). Sans elles, la tension aux bornes de l'interrupteur s'envole et le composant claque.</p>
+  </div>
+  <div class="callout formula-recap">
+    <div class="callout-title">📋 Formulaire récapitulatif — Onduleur en pont</div>
+    <table style="margin:0">
+      <tr><th>Grandeur</th><th>Expression</th></tr>
+      <tr><td>Vs_eff (symétrique)</td><td style="color:var(--emerald)">E</td></tr>
+      <tr><td>V1_eff (fondamental)</td><td>2√2·E/π ≈ 0.9·E</td></tr>
+      <tr><td>THD (créneau)</td><td>√(π²/8 − 1) ≈ 48.3%</td></tr>
+      <tr><td>Imax (charge RL)</td><td>(E/R)·tanh(TR/(4L))</td></tr>
+      <tr><td>Harmoniques</td><td>Uniquement impairs : n = 1, 3, 5...</td></tr>
+      <tr><td>Amplitude harmonique n</td><td>4E/(n·π)</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== MODULE 4 : GRADATEURS ==================== -->
+<section class="module" id="m4">
+  <h2 class="module-title">Module 4 — Gradateurs & Cycloconvertisseurs (AC → AC)</h2>
+  <p class="module-subtitle">Gradateur monophasé à angle de phase et principe du cycloconvertisseur.</p>
+  <div class="card">
+    <div class="card-title">⚡ Gradateur monophasé (deux thyristors tête-bêche / triac)</div>
+    <div class="svg-wrap"><svg id="gradator-schema" viewBox="0 0 700 300" width="700"></svg></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🎚️ Paramètres</div>
+    <div class="grid-2">
+      <div>
+        <div class="slider-row"><label>Tension efficace V</label><input type="range" id="g-veff" min="50" max="400" value="230" step="5" oninput="updateGradParams()"><span class="val" id="v-gveff">230 V</span></div>
+        <div class="slider-row"><label>Angle d'amorçage α</label><input type="range" id="g-alpha" min="0" max="180" value="90" step="5" oninput="updateGradParams()"><span class="val" id="v-galpha">90°</span></div>
+      </div>
+      <div>
+        <div class="slider-row"><label>Résistance R</label><input type="range" id="g-R" min="1" max="200" value="10" step="1" oninput="updateGradParams()"><span class="val" id="v-gR">10 Ω</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📊 Grandeurs calculées</div>
+    <div class="val-grid" id="grad-values-grid"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📈 Chronogrammes</div>
+    <div class="canvas-wrap"><canvas id="grad-canvas" width="1100" height="600"></canvas></div>
+  </div>
+  <h3>📐 Démonstrations Mathématiques</h3>
+  <details class="demo">
+    <summary>Démonstration : Vs_eff(α) = Veff · √(1 − α/π + sin(2α)/(2π))</summary>
+    <div class="demo-body">
+      <div class="step"><span class="step-n">Étape 1 — Tension de charge</span>
+        <p>Sur charge R, le triac/thyristors conduisent à partir de α jusqu'au passage par zéro de la tension. Sur une demi-période :</p>
+        <div class="formula">vs(θ) = Vmax·sin θ pour θ ∈ [α, π] &nbsp;et&nbsp; vs(θ) = 0 pour θ ∈ [0, α]</div>
+        <p>Même chose sur l'alternance négative (symétrie).</p>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Calcul de la valeur efficace sur 2π</span>
+        <div class="formula">Vs_eff² = (1/2π) · 2 · ∫_α^π Vmax²·sin²θ dθ = (Vmax²/π) ∫_α^π sin²θ dθ</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Intégration de sin²θ</span>
+        <div class="formula">∫ sin²θ dθ = ∫ (1−cos2θ)/2 dθ = θ/2 − sin(2θ)/4</div>
+        <div class="formula">∫_α^π sin²θ dθ = [π/2 − 0] − [α/2 − sin(2α)/4] = (π−α)/2 + sin(2α)/4</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 4 — Résultat</span>
+        <div class="formula">Vs_eff² = (Vmax²/π)·[(π−α)/2 + sin(2α)/4] = (Vmax²/2)·[1 − α/π + sin(2α)/(2π)]</div>
+        <div class="formula">Vs_eff = (Vmax/√2)·√(1 − α/π + sin(2α)/(2π))</div>
+        <div class="formula" style="border-left-color:var(--emerald)"><span class="hl" style="color:var(--emerald)">Vs_eff(α) = Veff · √(1 − α/π + sin(2α)/(2π))</span></div>
+      </div>
+      <div class="step"><span class="step-n">Étape 5 — Vérification</span>
+        <p>α = 0 : Vs_eff = Veff ✓ (pleine onde). α = π : Vs_eff = 0 ✓ (bloqué).</p>
+      </div>
+    </div>
+  </details>
+  <details class="demo">
+    <summary>Calcul de P(α) et FP(α)</summary>
+    <div class="demo-body">
+      <div class="step"><span class="step-n">Étape 1 — Puissance active</span>
+        <p>Sur charge R : P = Vs_eff²/R</p>
+        <div class="formula">P(α) = (Veff²/R)·(1 − α/π + sin(2α)/(2π))</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Puissance apparente</span>
+        <div class="formula">S = Veff · I_eff = Veff · (Vs_eff/R) = Veff²/R · √(1 − α/π + sin(2α)/(2π))</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Facteur de puissance</span>
+        <div class="formula">FP = P/S = √(1 − α/π + sin(2α)/(2π))</div>
+        <p style="margin-top:.5rem">Le FP se dégrade quand α augmente (courant fortement déformé, riche en harmoniques).</p>
+      </div>
+    </div>
+  </details>
+  <h3>🔄 Cycloconvertisseur (variateur de fréquence)</h3>
+  <div class="card">
+    <p>Un <strong>cycloconvertisseur</strong> synthétise une tension de sortie de <strong>fréquence variable</strong> (inférieure à la fréquence du réseau) en sélectionnant des portions d'alternances du réseau. Contrairement au gradateur qui garde la fréquence du réseau, le cycloconvertisseur en change la fréquence.</p>
+    <div class="grid-2">
+      <div>
+        <h4 style="color:var(--violet)">Principe</h4>
+        <p style="font-size:.9rem">On commute des groupes de demi-alternances du réseau pour former une nouvelle onde sinusoïdale de fréquence plus basse. Exemple : pour obtenir 15 Hz à partir d'un réseau 50 Hz, on sélectionne des portions de 3 alternances sur 10.</p>
+      </div>
+      <div>
+        <h4 style="color:var(--violet)">Applications</h4>
+        <p style="font-size:.9rem">Variateurs de vitesse de grands moteurs synchrones/asynchrones basse fréquence, systèmes de conversion fréquence (aviation 400 Hz → 50 Hz), liaison HVDC.</p>
+      </div>
+    </div>
+    <div class="svg-wrap" style="margin-top:1rem">
+      <svg viewBox="0 0 700 200" width="700">
+        <text x="20" y="30" fill="var(--muted)" font-size="12">Réseau 50 Hz :</text>
+        <path d="M20,60 Q45,20 70,60 T120,60 T170,60 T220,60 T270,60 T320,60 T370,60 T420,60 T470,60 T520,60 T570,60 T620,60 T670,60" stroke="var(--cyan)" stroke-width="2" fill="none"/>
+        <text x="20" y="110" fill="var(--muted)" font-size="12">Sortie sélectionnée :</text>
+        <path d="M20,160 Q120,110 220,160 T420,160 T620,160" stroke="var(--emerald)" stroke-width="2.5" fill="none" stroke-dasharray="6,3"/>
+        <text x="350" y="185" text-anchor="middle" fill="var(--emerald)" font-size="11">Fréquence divisée par sélection de portions</text>
+      </svg>
+    </div>
+  </div>
+  <div class="callout formula-recap">
+    <div class="callout-title">📋 Formulaire récapitulatif — Gradateur</div>
+    <table style="margin:0">
+      <tr><th>Grandeur</th><th>Expression (charge R)</th></tr>
+      <tr><td>Vs_eff(α)</td><td style="color:var(--emerald)">Veff·√(1 − α/π + sin(2α)/(2π))</td></tr>
+      <tr><td>I_eff(α)</td><td>Vs_eff/R</td></tr>
+      <tr><td>P(α)</td><td>(Veff²/R)·(1 − α/π + sin(2α)/(2π))</td></tr>
+      <tr><td>FP(α)</td><td>√(1 − α/π + sin(2α)/(2π))</td></tr>
+      <tr><td>Gradateur à train d'ondes</td><td>Vs_eff = V·√β (β = rapport Ton/Tmodulation)</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== MODULE 5 : EXERCICES & QUIZ ==================== -->
+<section class="module" id="m5">
+  <h2 class="module-title">Module 5 — Exercices d'Examen Corrigés & Mini-Quiz</h2>
+  <p class="module-subtitle">4 exercices intégralement corrigés et 10 questions de quiz interactif.</p>
+  <h3>📝 Exercices Corrigés</h3>
+  <div class="exercise">
+    <div class="ex-head" onclick="this.parentElement.classList.toggle('open')">
+      <h4>Exercice 1 — Hacheur Buck : dimensionnement de L et C</h4><span style="color:var(--muted)">▶</span>
+    </div>
+    <div class="ex-body">
+      <p><strong>Énoncé :</strong> On veut réaliser un hacheur buck avec Ve = 24 V, Vs = 12 V, f = 50 kHz, I<sub>s</sub> = 5 A. On impose ΔI<sub>L</sub> = 20% de I<sub>s</sub> et ΔVc = 1% de Vs. Déterminer α, L, C et vérifier le régime de conduction.</p>
+      <hr style="border-color:var(--border);margin:1rem 0">
+      <p><strong>Corrigé :</strong></p>
+      <div class="step"><span class="step-n">Étape 1 — Rapport cyclique</span>
+        <div class="formula">α = Vs/Ve = 12/24 = <span class="hl">0.5</span></div>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Inductance L</span>
+        <div class="formula">ΔI<sub>L</sub> = 0.2 · 5 = 1 A<br>ΔI<sub>L</sub> = Ve·α·(1−α)/(L·f) ⇒ L = Ve·α·(1−α)/(ΔI<sub>L</sub>·f)</div>
+        <div class="formula">L = 24 · 0.5 · 0.5 / (1 · 50000) = 6/50000 = <span class="hl">120 µH</span></div>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Capacité C</span>
+        <div class="formula">ΔVc = 0.01 · 12 = 0.12 V<br>ΔVc = ΔI<sub>L</sub>/(8·f·C) ⇒ C = ΔI<sub>L</sub>/(8·f·ΔVc)</div>
+        <div class="formula">C = 1 / (8 · 50000 · 0.12) = 1/48000 = <span class="hl">20.8 µF</span></div>
+      </div>
+      <div class="step"><span class="step-n">Étape 4 — Vérification du régime</span>
+        <div class="formula">L<sub>crit</sub> = R·(1−α)/(2·f) avec R = Vs/I<sub>s</sub> = 12/5 = 2.4 Ω</div>
+        <div class="formula">L<sub>crit</sub> = 2.4 · 0.5 / (2 · 50000) = 1.2/100000 = 12 µH</div>
+        <p>L = 120 µH &gt; L<sub>crit</sub> = 12 µH ⇒ régime <span class="badge ccm">CCM</span> ✓</p>
+      </div>
+    </div>
+  </div>
+  <div class="exercise">
+    <div class="ex-head" onclick="this.parentElement.classList.toggle('open')">
+      <h4>Exercice 2 — PD2 commandé sur charge RL</h4><span style="color:var(--muted)">▶</span>
+    </div>
+    <div class="ex-body">
+      <p><strong>Énoncé :</strong> Un pont PD2 à thyristors alimente une charge RL fortement inductive (courant constant I = 10 A) sous une tension efficace V = 230 V, f = 50 Hz. Calculer ⟨Vs⟩ pour α = 60°, la puissance moyenne, et le courant efficace dans un thyristor.</p>
+      <hr style="border-color:var(--border);margin:1rem 0">
+      <p><strong>Corrigé :</strong></p>
+      <div class="step"><span class="step-n">Étape 1 — Tension maximale</span>
+        <div class="formula">Vmax = √2 · 230 = 325.3 V</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Tension moyenne</span>
+        <div class="formula">⟨Vs⟩ = (2·Vmax/π)·cos α = (2 · 325.3/π) · cos 60° = 207.1 · 0.5 = <span class="hl">103.5 V</span></div>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Puissance moyenne</span>
+        <div class="formula">P = ⟨Vs⟩ · I = 103.5 · 10 = <span class="hl">1035 W</span></div>
+      </div>
+      <div class="step"><span class="step-n">Étape 4 — Courant dans un thyristor</span>
+        <p>Charge inductive ⇒ courant constant I = 10 A. Chaque thyristor conduit pendant π/2π = 1/2 de la période.</p>
+        <div class="formula">I_T,eff = I/√2 = 10/1.414 = <span class="hl">7.07 A</span> &nbsp;|&nbsp; ⟨I_T⟩ = I/2 = 5 A</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 5 — Tension inverse max</span>
+        <div class="formula">PIV = Vmax = <span class="hl">325.3 V</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="exercise">
+    <div class="ex-head" onclick="this.parentElement.classList.toggle('open')">
+      <h4>Exercice 3 — Onduleur en pont complet sur charge RL</h4><span style="color:var(--muted)">▶</span>
+    </div>
+    <div class="ex-body">
+      <p><strong>Énoncé :</strong> Un onduleur en pont alimenté par E = 300 V commande une charge R = 10 Ω, L = 100 mH à f = 50 Hz en commande symétrique. Calculer Vs_eff, V1_eff, THD, et Imax du courant.</p>
+      <hr style="border-color:var(--border);margin:1rem 0">
+      <p><strong>Corrigé :</strong></p>
+      <div class="step"><span class="step-n">Étape 1 — Tension efficace de sortie</span>
+        <div class="formula">Vs_eff = E = <span class="hl">300 V</span> (créneau ±E)</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Fundamental</span>
+        <div class="formula">V1_eff = (2√2/π)·E = 0.9 · 300 = <span class="hl">270 V</span></div>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — THD</span>
+        <div class="formula">THD = √(π²/8 − 1) = √(1.2337 − 1) = √0.2337 = <span class="hl">48.3%</span></div>
+      </div>
+      <div class="step"><span class="step-n">Étape 4 — Constante de temps</span>
+        <div class="formula">τ = L/R = 0.1/10 = 10 ms &nbsp;|&nbsp; T/2 = 10 ms</div>
+        <p>T/2 = τ → régime intermédiaire.</p>
+      </div>
+      <div class="step"><span class="step-n">Étape 5 — Imax</span>
+        <div class="formula">Imax = (E/R)·tanh(T·R/(4L)) = 30 · tanh(0.02·10/(4·0.1)) = 30 · tanh(0.5)</div>
+        <div class="formula">Imax = 30 · 0.462 = <span class="hl">13.86 A</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="exercise">
+    <div class="ex-head" onclick="this.parentElement.classList.toggle('open')">
+      <h4>Exercice 4 — Gradateur monophasé</h4><span style="color:var(--muted)">▶</span>
+    </div>
+    <div class="ex-body">
+      <p><strong>Énoncé :</strong> Un gradateur monophasé sur charge R = 48 Ω est alimenté par le réseau 230 V / 50 Hz. On veut une puissance de 500 W. Déterminer l'angle d'amorçage α.</p>
+      <hr style="border-color:var(--border);margin:1rem 0">
+      <p><strong>Corrigé :</strong></p>
+      <div class="step"><span class="step-n">Étape 1 — Puissance à α = 0</span>
+        <div class="formula">P₀ = V²/R = 230²/48 = 52900/48 = 1102 W</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 2 — Rapport de puissance</span>
+        <div class="formula">P(α)/P₀ = 1 − α/π + sin(2α)/(2π) = 500/1102 = 0.4537</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 3 — Résolution (méthode numérique)</span>
+        <p>On résout f(α) = 1 − α/π + sin(2α)/(2π) − 0.4537 = 0 par dichotomie :</p>
+        <table style="margin:.5rem 0">
+          <tr><th>α (degrés)</th><th>f(α)</th></tr>
+          <tr><td>60°</td><td>1 − 0.333 + 0.138 = 0.804</td></tr>
+          <tr><td>90°</td><td>1 − 0.5 + 0 = 0.500</td></tr>
+          <tr><td>100°</td><td>1 − 0.556 − 0.055 = 0.389</td></tr>
+          <tr><td>95°</td><td>1 − 0.528 − 0.027 = 0.445</td></tr>
+          <tr><td><strong>93°</strong></td><td><strong>≈ 0.462 → proche</strong></td></tr>
+        </table>
+        <div class="formula">α ≈ <span class="hl">93°</span> (≈ 1.62 rad)</div>
+      </div>
+      <div class="step"><span class="step-n">Étape 4 — Vérification</span>
+        <div class="formula">Vs_eff = 230 · √0.4537 = 230 · 0.6736 = 155 V<br>P = 155²/48 = 24025/48 = 500.5 W ✓</div>
+      </div>
+    </div>
+  </div>
+  <h3>🧠 Mini-Quiz Interactif (10 questions)</h3>
+  <div id="quiz-container"></div>
+  <div style="text-align:center;margin-top:1rem">
+    <button class="btn primary" onclick="checkQuiz()">✅ Valider mes réponses</button>
+    <button class="btn" onclick="resetQuiz()">🔄 Recommencer</button>
+    <p id="quiz-score" style="margin-top:1rem;font-size:1.2rem;font-weight:700;color:var(--cyan)"></p>
+  </div>
+</section>
+
+</main>
+
+<script>
+"use strict";
+/* ======================================================================
+   COURS INTERACTIF — CONVERTISSEURS STATIQUES
+   Moteur de simulation et chronogrammes (Canvas 2D, SVG)
+   ====================================================================== */
+
+/* ---------- Utilitaires ---------- */
+const $ = id => document.getElementById(id);
+const PI = Math.PI;
+const fmt = (v, d=2) => {
+  if (!isFinite(v)) return "—";
+  if (Math.abs(v) >= 1000) return v.toFixed(0);
+  if (Math.abs(v) >= 100) return v.toFixed(1);
+  return v.toFixed(d);
+};
+
+/* ---------- Navigation & progression ---------- */
+const sections = document.querySelectorAll('.module');
+const navLinks = document.querySelectorAll('.nav-link');
+
+function onScroll() {
+  const scrollPos = window.scrollY + 100;
+  let current = sections[0].id;
+  let maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  $('progress-bar').style.width = (maxScroll > 0 ? (window.scrollY/maxScroll)*100 : 0) + '%';
+  sections.forEach(s => { if (s.offsetTop <= scrollPos) current = s.id; });
+  navLinks.forEach(l => l.classList.toggle('active', l.dataset.target === current));
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+navLinks.forEach(l => l.addEventListener('click', e => {
+  e.preventDefault();
+  $(l.dataset.target).scrollIntoView({behavior:'smooth'});
+  $('sidebar').classList.remove('open');
+}));
+$('menu-toggle').addEventListener('click', () => $('sidebar').classList.toggle('open'));
+
+window.addEventListener('resize', () => {
+  clearTimeout(window._resizeT);
+  window._resizeT = setTimeout(() => { drawAll(); }, 150);
+});
+
+/* ======================================================================
+   MODULE 1 — HACHEUR BUCK / BOOST
+   ====================================================================== */
+const conv = {
+  type: 'buck',
+  Ve: 24, alpha: 0.4, f: 50e3, L: 100e-6, C: 100e-6, R: 10,
+  playing: false, speed: 1, phase: 0, animT: 0,
+  rafId: null, lastTs: 0
+};
+
+function getConvParams() {
+  conv.Ve = +$('s-ve').value;
+  conv.alpha = +$('s-alpha').value;
+  conv.f = +$('s-f').value * 1000;
+  conv.L = +$('s-L').value * 1e-6;
+  conv.C = +$('s-C').value * 1e-6;
+  conv.R = +$('s-R').value;
+  $('v-ve').textContent = conv.Ve + ' V';
+  $('v-alpha').textContent = conv.alpha.toFixed(2);
+  $('v-f').textContent = ($('s-f').value) + ' kHz';
+  $('v-L').textContent = $('s-L').value + ' µH';
+  $('v-C').textContent = $('s-C').value + ' µF';
+  $('v-R').textContent = conv.R + ' Ω';
+}
+
+function setConverter(type) {
+  conv.type = type;
+  $('btn-buck').classList.toggle('primary', type==='buck');
+  $('btn-boost').classList.toggle('primary', type==='boost');
+  computeConverter();
+  drawConverterSchema();
+  drawConverterChrono();
+}
+
+function computeConverter() {
+  getConvParams();
+  const {Ve, alpha, f, L, C, R, type} = conv;
+  let Vs, dIL, Ilmoy, Is, Imax, Imin, Lcrit, regime;
+
+  if (type === 'buck') {
+    Vs = alpha * Ve;
+    Is = Vs / R;
+    Ilmoy = Is;
+    dIL = Ve * alpha * (1-alpha) / (L * f);
+    Imax = Ilmoy + dIL/2;
+    Imin = Ilmoy - dIL/2;
+    Lcrit = R * (1-alpha) / (2*f);
+  } else {
+    Vs = Ve / (1-alpha);
+    Is = Vs / R;
+    Ilmoy = Is / (1-alpha);
+    dIL = Ve * alpha / (L * f);
+    Imax = Ilmoy + dIL/2;
+    Imin = Ilmoy - dIL/2;
+    Lcrit = R * (1-alpha)*(1-alpha) / (2*f);
+  }
+  regime = (Imin > 0) ? 'CCM' : 'DCM';
+  if (Imin < 0) { Imin = 0; }
+  const dVc = type==='buck' ? dIL/(8*f*C) : alpha*Is/(f*C);
+  const Ikmoy = alpha*Ilmoy;
+  const Idmoy = type==='buck' ? (1-alpha)*Ilmoy : Is;
+  const Ik_eff = Math.sqrt(alpha) * Ilmoy;
+  const Id_eff = Math.sqrt(1-alpha) * Ilmoy;
+  const P = Vs * Is;
+
+  const badge = $('regime-badge');
+  badge.textContent = regime;
+  badge.className = 'badge ' + (regime==='CCM' ? 'ccm' : 'dcm');
+
+  const vals = [
+    ['⟨Vs⟩', fmt(Vs)+' V', 'emerald'],
+    ['Vs eff', fmt(Vs)+' V', 'emerald'],
+    ['⟨IL⟩', fmt(Ilmoy)+' A', 'cyan'],
+    ['ΔIL', fmt(dIL)+' A', 'cyan'],
+    ['Imax', fmt(Imax)+' A', 'amber'],
+    ['Imin', fmt(Imin)+' A', 'amber'],
+    ['ΔVc', fmt(dVc*1000)+' mV', 'violet'],
+    ['L critique', fmt(Lcrit*1e6,1)+' µH', 'coral'],
+    ['⟨IK⟩', fmt(Ikmoy)+' A', 'cyan'],
+    ['IK eff', fmt(Ik_eff)+' A', 'cyan'],
+    ['⟨ID⟩', fmt(Idmoy)+' A', 'cyan'],
+    ['ID eff', fmt(Id_eff)+' A', 'cyan'],
+    ['Is', fmt(Is)+' A', 'emerald'],
+    ['Puissance P', fmt(P)+' W', 'emerald'],
+    ['Régime', regime, regime==='CCM'?'emerald':'amber'],
+  ];
+  $('values-grid').innerHTML = vals.map(v =>
+    '<div class="val-box ' + v[2] + '"><div class="label">' + v[0] + '</div><div class="value">' + v[1] + '</div></div>'
+  ).join('');
+  conv._calc = {Vs, dIL, Ilmoy, Is, Imax, Imin, regime, dVc};
+}
+
+function updateParams() { computeConverter(); drawConverterChrono(); }
+
+/* ---------- Schéma SVG animé Buck/Boost ---------- */
+function drawConverterSchema() {
+  const svg = $('converter-schema');
+  const isBuck = conv.type === 'buck';
+  const phase = conv.phase;
+  const activeColor = '#34d399';
+  const idleColor = '#475569';
+  let wires = '', comps = '', labels = '';
+
+  if (isBuck) {
+    wires = `
+      <line x1="60" y1="80" x2="180" y2="80" class="wire"/>
+      <line x1="260" y1="80" x2="380" y2="80" class="wire ${phase===0?'wire-active':''}"/>
+      <line x1="460" y1="80" x2="580" y2="80" class="wire ${phase!==2?'wire-active':''}"/>
+      <line x1="580" y1="80" x2="580" y2="240" class="wire"/>
+      <line x1="60" y1="80" x2="60" y2="240" class="wire"/>
+      <line x1="60" y1="240" x2="580" y2="240" class="wire"/>
+      <line x1="220" y1="80" x2="220" y2="180" class="wire ${phase!==0?'wire-active':''}"/>
+      <line x1="220" y1="180" x2="220" y2="240" class="wire"/>
+    `;
+    comps = `
+      <line x1="40" y1="70" x2="80" y2="70" stroke="#fbbf24" stroke-width="3"/>
+      <line x1="48" y1="90" x2="72" y2="90" stroke="#fbbf24" stroke-width="3"/>
+      <text x="60" y="60" text-anchor="middle" class="comp-label" fill="#fbbf24">Ve</text>
+      <circle cx="180" cy="80" r="5" class="node"/>
+      <circle cx="260" cy="80" r="5" class="node"/>
+      <line x1="185" y1="80" x2="255" y2="${phase===0?80:55}" stroke="${phase===0?activeColor:idleColor}" stroke-width="3"/>
+      <text x="220" y="45" text-anchor="middle" class="comp-label">K</text>
+      <polygon points="210,170 230,170 220,185" fill="${phase!==0?activeColor:'#334155'}" stroke="#22d3ee" stroke-width="1.5"/>
+      <line x1="210" y1="170" x2="230" y2="170" stroke="#22d3ee" stroke-width="2"/>
+      <text x="245" y="180" class="comp-label">D</text>
+      <path d="M380,80 a10,10 0 0,1 20,0 a10,10 0 0,1 20,0 a10,10 0 0,1 20,0 a10,10 0 0,1 20,0" fill="none" stroke="#a78bfa" stroke-width="2.5"/>
+      <text x="420" y="60" text-anchor="middle" class="comp-label" fill="#a78bfa">L</text>
+      <line x1="530" y1="140" x2="630" y2="140" stroke="#22d3ee" stroke-width="3"/>
+      <line x1="530" y1="155" x2="630" y2="155" stroke="#22d3ee" stroke-width="3"/>
+      <line x1="580" y1="80" x2="580" y2="140" class="wire"/>
+      <line x1="580" y1="155" x2="580" y2="240" class="wire"/>
+      <text x="650" y="150" class="comp-label" fill="#22d3ee">C</text>
+      <rect x="555" y="180" width="50" height="30" fill="none" stroke="#fb7185" stroke-width="2"/>
+      <text x="620" y="200" class="comp-label" fill="#fb7185">R</text>
+      <line x1="580" y1="155" x2="580" y2="180" class="wire"/>
+      <line x1="580" y1="210" x2="580" y2="240" class="wire"/>
+    `;
+    labels = `
+      <text x="350" y="290" text-anchor="middle" fill="#22d3ee" font-size="13">Vs = α·Ve (Buck)</text>
+    `;
+  } else {
+    wires = `
+      <line x1="60" y1="80" x2="180" y2="80" class="wire"/>
+      <line x1="300" y1="80" x2="400" y2="80" class="wire ${phase!==0?'wire-active':''}"/>
+      <line x1="480" y1="80" x2="600" y2="80" class="wire ${phase!==0?'wire-active':''}"/>
+      <line x1="600" y1="80" x2="600" y2="240" class="wire"/>
+      <line x1="60" y1="80" x2="60" y2="240" class="wire"/>
+      <line x1="60" y1="240" x2="600" y2="240" class="wire"/>
+      <line x1="240" y1="80" x2="240" y2="180" class="wire ${phase===0?'wire-active':''}"/>
+      <line x1="240" y1="180" x2="240" y2="240" class="wire"/>
+    `;
+    comps = `
+      <line x1="40" y1="70" x2="80" y2="70" stroke="#fbbf24" stroke-width="3"/>
+      <line x1="48" y1="90" x2="72" y2="90" stroke="#fbbf24" stroke-width="3"/>
+      <text x="60" y="60" text-anchor="middle" class="comp-label" fill="#fbbf24">Ve</text>
+      <path d="M180,80 a10,10 0 0,1 20,0 a10,10 0 0,1 20,0 a10,10 0 0,1 20,0 a10,10 0 0,1 20,0" fill="none" stroke="#a78bfa" stroke-width="2.5"/>
+      <text x="240" y="60" text-anchor="middle" class="comp-label" fill="#a78bfa">L</text>
+      <circle cx="240" cy="180" r="5" class="node"/>
+      <circle cx="240" cy="240" r="5" class="node"/>
+      <line x1="240" y1="185" x2="${phase===0?285:195}" y2="235" stroke="${phase===0?activeColor:idleColor}" stroke-width="3"/>
+      <text x="270" y="215" class="comp-label">K</text>
+      <polygon points="400,70 400,90 420,80" fill="${phase!==0?activeColor:'#334155'}" stroke="#22d3ee" stroke-width="1.5"/>
+      <text x="410" y="60" class="comp-label">D</text>
+      <line x1="550" y1="140" x2="650" y2="140" stroke="#22d3ee" stroke-width="3"/>
+      <line x1="550" y1="155" x2="650" y2="155" stroke="#22d3ee" stroke-width="3"/>
+      <line x1="600" y1="80" x2="600" y2="140" class="wire"/>
+      <line x1="600" y1="155" x2="600" y2="240" class="wire"/>
+      <text x="670" y="150" class="comp-label" fill="#22d3ee">C</text>
+      <rect x="575" y="180" width="50" height="30" fill="none" stroke="#fb7185" stroke-width="2"/>
+      <text x="640" y="200" class="comp-label" fill="#fb7185">R</text>
+      <line x1="600" y1="155" x2="600" y2="180" class="wire"/>
+      <line x1="600" y1="210" x2="600" y2="240" class="wire"/>
+    `;
+    labels = `<text x="350" y="290" text-anchor="middle" fill="#22d3ee" font-size="13">Vs = Ve/(1−α) (Boost)</text>`;
+  }
+
+  svg.innerHTML = wires + comps + labels;
+
+  const phaseNames = conv.type==='buck'
+    ? ['Phase 1 : K fermé, D bloquée — iL croît (vL = Ve−Vs)', 'Phase 2 : K ouvert, D conduit (roue libre) — iL décroît (vL = −Vs)', 'Phase 3 (DCM) : K et D bloquées — iL = 0']
+    : ['Phase 1 : K fermé — L se charge (vL = Ve)', 'Phase 2 : K ouvert, D conduit — L décharge dans la charge (vL = Ve−Vs)', 'Phase 3 (DCM) : K et D bloquées — iL = 0'];
+  $('phase-indicator').textContent = phaseNames[phase] || '';
+}
+
+/* ---------- Chronogrammes Buck/Boost ---------- */
+function drawConverterChrono() {
+  const canvas = $('chrono-canvas');
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.parentElement.clientWidth - 32;
+  const H = 900;
+  canvas.width = W*dpr; canvas.height = H*dpr;
+  canvas.style.width = W+'px'; canvas.style.height = H+'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,W,H);
+
+  const c = conv._calc || {};
+  const {Ve, alpha, type} = conv;
+  const Vs = c.Vs || (type==='buck' ? alpha*Ve : Ve/(1-alpha));
+  const Ilmoy = c.Ilmoy || 1;
+  const Imax = c.Imax || Ilmoy + 1;
+  const Imin = Math.max(0, c.Imin ?? 0);
+  const Is = c.Is || Vs/conv.R;
+
+  const traces = [
+    {name:'g(t) — commande', color:'#fbbf24', min:0, max:1, fn:t=> (t%1)<alpha?1:0},
+    {name:'Ve (entrée)', color:'#fbbf24', min:0, max:Ve*1.2, fn:t=>Ve},
+    {name:'vK(t) — interrupteur', color:'#22d3ee', min:0, max:Math.max(Vs,Ve)*1.2, fn:t=> (t%1)<alpha?0:Vs},
+    {name:'vD(t) — diode', color:'#22d3ee', min:-Math.max(Vs,Ve)*1.2, max:Math.max(Vs,Ve)*1.2, fn:t=> (type==='buck')?((t%1)<alpha?-Vs:0):((t%1)<alpha?-(Ve+Vs):0)},
+    {name:'vL(t) — inductance', color:'#a78bfa', min:-Vs*1.2, max:Ve*1.2, fn:t=> (type==='buck')?((t%1)<alpha?Ve-Vs:-Vs):((t%1)<alpha?Ve:Ve-Vs)},
+    {name:'vs(t) — sortie', color:'#34d399', min:0, max:Vs*1.3, fn:t=>Vs},
+    {name:'iL(t) — inductance', color:'#34d399', min:0, max:Imax*1.3, fn:t=>ilWave(t,alpha,Imin,Imax)},
+    {name:'iK(t) — interrupteur', color:'#fb7185', min:0, max:Imax*1.3, fn:t=> ((t%1)<alpha)?ilWave(t,alpha,Imin,Imax):0},
+    {name:'iD(t) — diode', color:'#fb7185', min:0, max:Imax*1.3, fn:t=> ((t%1)<alpha)?0:ilWave(t,alpha,Imin,Imax)},
+    {name:'iC(t) — condensateur', color:'#60a5fa', min:-Is*1.5, max:Is*1.5, fn:t=> ilWave(t,alpha,Imin,Imax)-Is},
+    {name:'is(t) — charge', color:'#f472b6', min:0, max:Is*1.5, fn:t=>Is},
+  ];
+
+  const left=110, right=W-20, top=30, rowH=(H-60)/traces.length;
+  const plotW = right-left;
+
+  ctx.strokeStyle='#334155'; ctx.fillStyle='#64748b'; ctx.font='11px monospace'; ctx.lineWidth=1;
+  [0, alpha, 1, 1+alpha, 2].forEach((p,i)=>{
+    const x = left + (p/2)*plotW;
+    ctx.beginPath(); ctx.moveTo(x,top); ctx.lineTo(x,H-20); ctx.stroke();
+    ctx.fillText(['0','αT','T','αT+T','2T'][i], x-8, H-8);
+  });
+
+  traces.forEach((tr, idx)=>{
+    const y0 = top + idx*rowH;
+    const yMid = y0 + rowH/2;
+    const scale = (rowH-14) / (tr.max - tr.min);
+    const yOf = v => yMid - (v - (tr.max+tr.min)/2)*scale;
+
+    ctx.fillStyle = tr.color; ctx.font='bold 11px sans-serif'; ctx.textAlign='right';
+    ctx.fillText(tr.name, left-8, yMid+4);
+    ctx.textAlign='left';
+
+    ctx.strokeStyle='#1e293b'; ctx.beginPath();
+    ctx.moveTo(left, yOf(0)); ctx.lineTo(right, yOf(0)); ctx.stroke();
+
+    ctx.strokeStyle = tr.color; ctx.lineWidth = 1.8; ctx.beginPath();
+    const N = 400;
+    for(let i=0;i<=N;i++){
+      const t = (i/N)*2;
+      const x = left + (i/N)*plotW;
+      const y = yOf(tr.fn(t));
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  });
+}
+
+function ilWave(t, alpha, Imin, Imax) {
+  const p = t % 1;
+  if (p < alpha) return Imin + (Imax-Imin)*(p/alpha);
+  return Imax - (Imax-Imin)*((p-alpha)/(1-alpha));
+}
+
+/* ---------- Animation ---------- */
+function togglePlay() {
+  conv.playing = !conv.playing;
+  $('btn-play').textContent = conv.playing ? '⏸ Pause' : '▶ Lecture';
+  if (conv.playing) { conv.lastTs = performance.now(); conv.rafId = requestAnimationFrame(animLoop); }
+  else if (conv.rafId) cancelAnimationFrame(conv.rafId);
+}
+function stepPhase() {
+  conv.phase = (conv.phase+1)%3;
+  drawConverterSchema();
+}
+function setSpeed(v) { conv.speed = +v; $('speed-val').textContent = (+v).toFixed(1)+'×'; }
+
+function animLoop(ts) {
+  if (!conv.playing) return;
+  const dt = (ts - conv.lastTs)/1000 * conv.speed;
+  conv.lastTs = ts;
+  conv.animT += dt * 0.5;
+  const p = conv.animT % 1;
+  conv.phase = p < conv.alpha ? 0 : 1;
+  if (conv._calc && conv._calc.regime==='DCM' && p > 0.85) conv.phase = 2;
+  drawConverterSchema();
+  conv.rafId = requestAnimationFrame(animLoop);
+}
+
+/* ======================================================================
+   MODULE 2 — REDRESSEUR PD2
+   ====================================================================== */
+const rect = { type:'diodes', load:'R', Veff:230, f:50, alpha:0, R:10, L:0.1 };
+
+function setRectifier(t) {
+  rect.type = t;
+  $('btn-pd2-diodes').classList.toggle('primary', t==='diodes');
+  $('btn-pd2-thy').classList.toggle('primary', t==='thyristors');
+  $('row-alpha').style.display = t==='thyristors' ? 'flex' : 'none';
+  updateRectParams();
+}
+function setRectLoad(l) {
+  rect.load = l;
+  $('btn-charge-r').classList.toggle('primary', l==='R');
+  $('btn-charge-rl').classList.toggle('primary', l==='RL');
+  updateRectParams();
+}
+function updateRectParams() {
+  rect.Veff = +$('r-veff').value;
+  rect.f = +$('r-f').value;
+  rect.alpha = +$('r-alpha').value * PI/180;
+  rect.R = +$('r-R').value;
+  rect.L = +$('r-L').value / 1000;
+  $('v-veff').textContent = rect.Veff+' V';
+  $('v-rf').textContent = rect.f+' Hz';
+  $('v-ralpha').textContent = $('r-alpha').value+'°';
+  $('v-rR').textContent = rect.R+' Ω';
+  $('v-rL').textContent = $('r-L').value+' mH';
+  computeRect();
+  drawRectSchema();
+  drawRectChrono();
+}
+
+function computeRect() {
+  const Vmax = rect.Veff * Math.sqrt(2);
+  const a = rect.alpha;
+  let VsMoy, VsEff, IsMoy, IsEff, IdMoy, IdEff, P, S, FP;
+
+  if (rect.type === 'diodes') {
+    VsMoy = 2*Vmax/PI;
+    VsEff = Vmax/Math.sqrt(2);
+    if (rect.load==='R') { IsMoy = VsMoy/rect.R; IsEff = VsEff/rect.R; }
+    else { IsMoy = 10; IsEff = 10; }
+  } else {
+    if (rect.load==='RL') {
+      VsMoy = (2*Vmax/PI)*Math.cos(a);
+      VsEff = Vmax/Math.sqrt(2) * Math.sqrt(1 - a/PI + Math.sin(2*a)/(2*PI));
+      IsMoy = 10; IsEff = 10;
+    } else {
+      VsMoy = (Vmax/PI)*(1+Math.cos(a));
+      VsEff = Vmax/Math.sqrt(2) * Math.sqrt(1 - a/PI + Math.sin(2*a)/(2*PI));
+      IsMoy = VsMoy/rect.R; IsEff = VsEff/rect.R;
+    }
+  }
+  IdMoy = IsMoy/2;
+  IdEff = IsEff/Math.sqrt(2);
+  P = VsMoy * IsMoy;
+  S = rect.Veff * IsEff;
+  FP = S>0 ? P/S : 0;
+
+  const vals = [
+    ['⟨Vs⟩', fmt(VsMoy)+' V', 'emerald'],
+    ['Vs eff', fmt(VsEff)+' V', 'emerald'],
+    ['Facteur de forme', fmt(VsEff/(VsMoy||1)), 'cyan'],
+    ['⟨Is⟩', fmt(IsMoy)+' A', 'cyan'],
+    ['Is eff', fmt(IsEff)+' A', 'cyan'],
+    ['⟨ID⟩ (par diode)', fmt(IdMoy)+' A', 'amber'],
+    ['ID eff', fmt(IdEff)+' A', 'amber'],
+    ['ID max', fmt(IsEff)+' A', 'amber'],
+    ['PIV (V inverse max)', fmt(Vmax)+' V', 'coral'],
+    ['Puissance P', fmt(P)+' W', 'emerald'],
+    ['Puissance S', fmt(S)+' VA', 'violet'],
+    ['Facteur de puissance', fmt(FP,3), 'violet'],
+  ];
+  $('rect-values-grid').innerHTML = vals.map(v=>
+    '<div class="val-box ' + v[2] + '"><div class="label">' + v[0] + '</div><div class="value">' + v[1] + '</div></div>').join('');
+  rect._calc = {Vmax, VsMoy, VsEff, IsMoy, IsEff};
+}
+
+function drawRectSchema() {
+  const svg = $('rectifier-schema');
+  const isThy = rect.type==='thyristors';
+  const comp = isThy ? 'T' : 'D';
+  const color = isThy ? '#fb7185' : '#22d3ee';
+  svg.innerHTML = `
+    <text x="350" y="25" text-anchor="middle" fill="${color}" font-size="14" font-weight="600">Pont PD2 ${isThy?'à thyristors':'à diodes'}</text>
+    <circle cx="80" cy="200" r="25" fill="none" stroke="#fbbf24" stroke-width="2"/>
+    <text x="80" y="206" text-anchor="middle" fill="#fbbf24" font-size="18">~</text>
+    <text x="80" y="245" text-anchor="middle" class="comp-label" fill="#94a3b8">ve(t)</text>
+    <line x1="105" y1="200" x2="200" y2="200" class="wire"/>
+    <line x1="200" y1="200" x2="200" y2="100" class="wire"/>
+    <line x1="200" y1="100" x2="500" y2="100" class="wire"/>
+    <line x1="500" y1="100" x2="500" y2="200" class="wire"/>
+    <line x1="500" y1="200" x2="600" y2="200" class="wire"/>
+    <polygon points="190,130 210,130 200,115" fill="#334155" stroke="${color}" stroke-width="1.5"/>
+    <line x1="190" y1="115" x2="210" y2="115" stroke="${color}" stroke-width="2"/>
+    <text x="220" y="125" class="comp-label" fill="${color}">${comp}1</text>
+    <polygon points="490,130 510,130 500,115" fill="#334155" stroke="${color}" stroke-width="1.5" transform="rotate(180 500 122)"/>
+    <text x="460" y="125" class="comp-label" fill="${color}">${comp}2</text>
+    <line x1="200" y1="200" x2="200" y2="300" class="wire"/>
+    <line x1="200" y1="300" x2="500" y2="300" class="wire"/>
+    <line x1="500" y1="300" x2="500" y2="200" class="wire"/>
+    <polygon points="190,270 210,270 200,285" fill="#334155" stroke="${color}" stroke-width="1.5" transform="rotate(180 200 277)"/>
+    <text x="220" y="290" class="comp-label" fill="${color}">${comp}3</text>
+    <polygon points="490,270 510,270 500,285" fill="#334155" stroke="${color}" stroke-width="1.5"/>
+    <text x="460" y="290" class="comp-label" fill="${color}">${comp}4</text>
+    <line x1="200" y1="200" x2="150" y2="200" class="wire"/>
+    <line x1="150" y1="200" x2="150" y2="330" class="wire"/>
+    <line x1="150" y1="330" x2="80" y2="330" class="wire"/>
+    <line x1="80" y1="330" x2="80" y2="225" class="wire"/>
+    <line x1="600" y1="200" x2="650" y2="200" class="wire"/>
+    <rect x="640" y="170" width="40" height="60" fill="none" stroke="#fb7185" stroke-width="2"/>
+    <text x="690" y="205" class="comp-label" fill="#fb7185">R${rect.load==='RL'?'+L':''}</text>
+    <line x1="660" y1="230" x2="660" y2="330" class="wire"/>
+    <line x1="660" y1="330" x2="150" y2="330" class="wire"/>
+    <text x="350" y="370" text-anchor="middle" fill="#22d3ee" font-size="12">
+      ${rect.type==='diodes' ? '⟨Vs⟩ = 2·Vmax/π ≈ 0.9·V' : (rect.load==='RL' ? '⟨Vs⟩ = (2·Vmax/π)·cos α' : '⟨Vs⟩ = (Vmax/π)·(1+cos α)')}
+    </text>
+  `;
+  $('rect-phase-indicator').textContent = rect.type==='diodes'
+    ? 'Alternance + : D1+D4 conduisent | Alternance − : D2+D3 conduisent'
+    : 'Amorçage avec retard α = ' + ($('r-alpha').value) + '° — paires T1/T4 puis T2/T3';
+}
+
+function drawRectChrono() {
+  const canvas = $('rect-canvas');
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.parentElement.clientWidth - 32;
+  const H = 800;
+  canvas.width=W*dpr; canvas.height=H*dpr;
+  canvas.style.width=W+'px'; canvas.style.height=H+'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr,dpr); ctx.clearRect(0,0,W,H);
+
+  const Vmax = rect.Veff*Math.sqrt(2);
+  const a = rect.alpha;
+  const isThy = rect.type==='thyristors';
+  const isRL = rect.load==='RL';
+
+  const v = th => Vmax*Math.sin(th);
+  let vsFn, isFn, ieFn;
+  if (!isThy) {
+    vsFn = th => Math.abs(v(th));
+    isFn = th => isRL ? 10 : Math.abs(v(th))/rect.R;
+    ieFn = th => isRL ? (Math.sin(th)>0?10:-10) : v(th)/rect.R;
+  } else {
+    if (isRL) {
+      vsFn = th => {
+        const p = th % PI;
+        return p>=a ? Vmax*Math.sin(th) : 0;
+      };
+      isFn = th => 10;
+      ieFn = th => {
+        const p = th % (2*PI);
+        const cond = (p>=a && p<=PI+a);
+        return cond ? (Math.sin(th)>0?10:-10) : 0;
+      };
+    } else {
+      vsFn = th => {
+        const p = th % PI;
+        return p>=a ? Math.abs(Vmax*Math.sin(th)) : 0;
+      };
+      isFn = th => vsFn(th)/rect.R;
+      ieFn = th => Math.sin(th)>=0 ? vsFn(th)/rect.R : -vsFn(th)/rect.R;
+    }
+  }
+
+  const traces = [
+    {name:'ve(t) — réseau', color:'#fbbf24', min:-Vmax*1.2, max:Vmax*1.2, fn:v},
+    {name:'vs(t) — redressée', color:'#34d399', min:0, max:Vmax*1.2, fn:vsFn},
+    {name:'is(t) — charge', color:'#34d399', min:isRL?-12:0, max:isRL?12:Vmax/rect.R*1.2, fn:isFn},
+    {name:'ie(t) — réseau', color:'#fb7185', min:-Vmax/rect.R*1.2, max:Vmax/rect.R*1.2, fn:ieFn},
+  ];
+  if (isThy) traces.splice(1,0,{name:'iG — gâchettes', color:'#a78bfa', min:0, max:1, fn:th=>{
+    const p = th%PI; return Math.abs(p-a)<0.08 ? 1:0;
+  }});
+
+  const left=110, right=W-20, top=30, rowH=(H-60)/traces.length, plotW=right-left;
+  const TWO=2*PI;
+
+  ctx.strokeStyle='#334155'; ctx.fillStyle='#64748b'; ctx.font='11px monospace';
+  [0, a, PI, PI+a, TWO].forEach((p,i)=>{
+    const x = left + (p/TWO)*plotW;
+    ctx.beginPath(); ctx.moveTo(x,top); ctx.lineTo(x,H-20); ctx.stroke();
+    ctx.fillText(['0','α','π','π+α','2π'][i], x-6, H-8);
+  });
+
+  traces.forEach((tr,idx)=>{
+    const y0=top+idx*rowH, yMid=y0+rowH/2;
+    const scale=(rowH-14)/(tr.max-tr.min);
+    const yOf=val=>yMid-(val-(tr.max+tr.min)/2)*scale;
+    ctx.fillStyle=tr.color; ctx.font='bold 11px sans-serif'; ctx.textAlign='right';
+    ctx.fillText(tr.name, left-8, yMid+4); ctx.textAlign='left';
+    ctx.strokeStyle='#1e293b'; ctx.beginPath(); ctx.moveTo(left,yOf(0)); ctx.lineTo(right,yOf(0)); ctx.stroke();
+    ctx.strokeStyle=tr.color; ctx.lineWidth=1.8; ctx.beginPath();
+    const N=500;
+    for(let i=0;i<=N;i++){
+      const th=(i/N)*TWO, x=left+(i/N)*plotW, y=yOf(tr.fn(th));
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  });
+}
+
+/* ======================================================================
+   MODULE 3 — ONDULEUR PONT COMPLET
+   ====================================================================== */
+const inv = { mode:'sym', load:'R', E:200, f:50, beta:90, R:10, L:0.05 };
+
+function setInverterMode(m) { inv.mode=m; $('row-beta').style.display = m==='dec'?'flex':'none'; updateInvParams(); }
+function setInvLoad(l) { inv.load=l; updateInvParams(); }
+function updateInvParams() {
+  inv.E=+$('i-E').value; inv.f=+$('i-f').value; inv.beta=+$('i-beta').value*PI/180;
+  inv.R=+$('i-R').value; inv.L=+$('i-L').value/1000;
+  $('v-iE').textContent=inv.E+' V'; $('v-if').textContent=inv.f+' Hz';
+  $('v-ibeta').textContent=$('i-beta').value+'°'; $('v-iR').textContent=inv.R+' Ω';
+  $('v-iL').textContent=$('i-L').value+' mH';
+  computeInv(); drawInvSchema(); drawInvChrono();
+}
+
+function computeInv() {
+  const E=inv.E, T=1/inv.f;
+  const VsEff = E;
+  const V1eff = 2*Math.SQRT2/PI*E;
+  const THD = Math.sqrt(PI*PI/8 - 1);
+  let Imax, Imin, P;
+  if (inv.load==='R') { Imax = E/inv.R; Imin = -E/inv.R; P = E*E/inv.R; }
+  else {
+    const tau = inv.L/inv.R;
+    Imax = (E/inv.R)*Math.tanh(T/(4*tau));
+    Imin = -Imax;
+    P = (V1eff*V1eff/inv.R) * 0.9;
+  }
+  const vals=[
+    ['Vs eff', fmt(VsEff)+' V','emerald'],
+    ['V1 eff (fondamental)', fmt(V1eff)+' V','cyan'],
+    ['THD', fmt(THD*100,1)+' %','coral'],
+    ['Imax', fmt(Imax)+' A','amber'],
+    ['Imin', fmt(Imin)+' A','amber'],
+    ['Puissance P', fmt(P)+' W','emerald'],
+    ['⟨Vs⟩', '0 V','violet'],
+    ['Fréquence', inv.f+' Hz','cyan'],
+  ];
+  $('inv-values-grid').innerHTML=vals.map(v=>
+    '<div class="val-box ' + v[2] + '"><div class="label">' + v[0] + '</div><div class="value">' + v[1] + '</div></div>').join('');
+  inv._calc={VsEff,V1eff,THD,Imax,Imin,P};
+}
+
+function drawInvSchema() {
+  const svg=$('inverter-schema');
+  svg.innerHTML=`
+    <text x="350" y="25" text-anchor="middle" fill="#a78bfa" font-size="14" font-weight="600">Onduleur monophasé en pont complet (H-bridge)</text>
+    <line x1="80" y1="180" x2="120" y2="180" stroke="#fbbf24" stroke-width="3"/>
+    <line x1="88" y1="200" x2="112" y2="200" stroke="#fbbf24" stroke-width="3"/>
+    <text x="100" y="165" text-anchor="middle" class="comp-label" fill="#fbbf24">E</text>
+    <line x1="120" y1="180" x2="200" y2="180" class="wire"/>
+    <line x1="120" y1="200" x2="200" y2="200" class="wire"/>
+    <line x1="200" y1="180" x2="200" y2="280" class="wire"/>
+    <line x1="200" y1="200" x2="200" y2="100" class="wire"/>
+    <text x="170" y="140" class="comp-label" fill="#fb7185">K1</text>
+    <rect x="185" y="125" width="30" height="30" fill="#1e293b" stroke="#fb7185" stroke-width="2"/>
+    <text x="170" y="240" class="comp-label" fill="#fb7185">K2</text>
+    <rect x="185" y="225" width="30" height="30" fill="#1e293b" stroke="#fb7185" stroke-width="2"/>
+    <text x="160" y="195" class="comp-label" fill="#22d3ee">D1</text>
+    <text x="160" y="265" class="comp-label" fill="#22d3ee">D2</text>
+    <line x1="500" y1="180" x2="500" y2="280" class="wire"/>
+    <line x1="500" y1="200" x2="500" y2="100" class="wire"/>
+    <text x="520" y="140" class="comp-label" fill="#fb7185">K3</text>
+    <rect x="485" y="125" width="30" height="30" fill="#1e293b" stroke="#fb7185" stroke-width="2"/>
+    <text x="520" y="240" class="comp-label" fill="#fb7185">K4</text>
+    <rect x="485" y="225" width="30" height="30" fill="#1e293b" stroke="#fb7185" stroke-width="2"/>
+    <line x1="200" y1="190" x2="350" y2="190" class="wire"/>
+    <line x1="350" y1="190" x2="500" y2="190" class="wire"/>
+    <rect x="320" y="170" width="60" height="40" fill="none" stroke="#34d399" stroke-width="2"/>
+    <text x="350" y="160" text-anchor="middle" class="comp-label" fill="#34d399">Charge R${inv.load==='RL'?'+L':''}</text>
+    <text x="350" y="330" text-anchor="middle" fill="#a78bfa" font-size="12">
+      ${inv.mode==='sym'?'Commande symétrique : vs = ±E, Vs_eff = E':'Commande décalée : angle β = '+Math.round(inv.beta*180/PI)+'°'}
+    </text>
+    <text x="350" y="360" text-anchor="middle" fill="#64748b" font-size="11">K1/K4 et K2/K3 commandés en opposition — diodes antiparallèles de roue libre</text>
+  `;
+  $('inv-phase-indicator').textContent = inv.mode==='sym'
+    ? 'T/2 : K1+K4 conduisent → vs = +E | T/2 : K2+K3 conduisent → vs = −E'
+    : 'Décalage β = ' + Math.round(inv.beta*180/PI) + '° entre les diagonales';
+}
+
+function drawInvChrono() {
+  const canvas=$('inv-canvas');
+  const dpr=window.devicePixelRatio||1;
+  const W=canvas.parentElement.clientWidth-32, H=800;
+  canvas.width=W*dpr; canvas.height=H*dpr;
+  canvas.style.width=W+'px'; canvas.style.height=H+'px';
+  const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr); ctx.clearRect(0,0,W,H);
+
+  const E=inv.E, isRL=inv.load==='RL';
+  const c=inv._calc||{};
+  const Imax=c.Imax||E/inv.R;
+
+  const vsFn = t => { const p=t%1; return p<0.5?E:-E; };
+  let isFn;
+  if (isRL) {
+    const tau=inv.L/inv.R, T=1/inv.f;
+    isFn = t => {
+      const p=(t%1)*T;
+      const half=T/2;
+      const tp = p<half?p:p-half;
+      const sign = p<half?1:-1;
+      const Iinf = sign*E/inv.R;
+      const I0 = sign*Imax;
+      return Iinf + (I0-Iinf)*Math.exp(-tp/tau);
+    };
+  } else {
+    isFn = t => vsFn(t)/inv.R;
+  }
+  const ieFn = t => isFn(t);
+
+  const traces=[
+    {name:'K1/K4 — commande', color:'#fb7185', min:0,max:1, fn:t=>(t%1)<0.5?1:0},
+    {name:'K2/K3 — commande', color:'#fb7185', min:0,max:1, fn:t=>(t%1)<0.5?0:1},
+    {name:'vs(t) — sortie', color:'#a78bfa', min:-E*1.2,max:E*1.2, fn:vsFn},
+    {name:'is(t) — charge', color:'#34d399', min:-Imax*1.3,max:Imax*1.3, fn:isFn},
+    {name:'ie(t) — source', color:'#fbbf24', min:-Imax*1.3,max:Imax*1.3, fn:ieFn},
+  ];
+
+  const left=110,right=W-20,top=30,rowH=(H-60)/traces.length,plotW=right-left;
+  ctx.strokeStyle='#334155';ctx.fillStyle='#64748b';ctx.font='11px monospace';
+  [0,0.5,1,1.5,2].forEach((p,i)=>{
+    const x=left+(p/2)*plotW;
+    ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,H-20);ctx.stroke();
+    ctx.fillText(['0','T/2','T','3T/2','2T'][i],x-10,H-8);
+  });
+  traces.forEach((tr,idx)=>{
+    const y0=top+idx*rowH,yMid=y0+rowH/2;
+    const scale=(rowH-14)/(tr.max-tr.min);
+    const yOf=v=>yMid-(v-(tr.max+tr.min)/2)*scale;
+    ctx.fillStyle=tr.color;ctx.font='bold 11px sans-serif';ctx.textAlign='right';
+    ctx.fillText(tr.name,left-8,yMid+4);ctx.textAlign='left';
+    ctx.strokeStyle='#1e293b';ctx.beginPath();ctx.moveTo(left,yOf(0));ctx.lineTo(right,yOf(0));ctx.stroke();
+    ctx.strokeStyle=tr.color;ctx.lineWidth=1.8;ctx.beginPath();
+    const N=400;
+    for(let i=0;i<=N;i++){
+      const t=(i/N)*2,x=left+(i/N)*plotW,y=yOf(tr.fn(t));
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  });
+}
+
+/* ======================================================================
+   MODULE 4 — GRADATEUR
+   ====================================================================== */
+const grad = { Veff:230, alpha:90, R:10 };
+
+function updateGradParams() {
+  grad.Veff=+$('g-veff').value;
+  grad.alpha=+$('g-alpha').value*PI/180;
+  grad.R=+$('g-R').value;
+  $('v-gveff').textContent=grad.Veff+' V';
+  $('v-galpha').textContent=$('g-alpha').value+'°';
+  $('v-gR').textContent=grad.R+' Ω';
+  computeGrad(); drawGradSchema(); drawGradChrono();
+}
+
+function computeGrad() {
+  const a=grad.alpha;
+  const k = 1 - a/PI + Math.sin(2*a)/(2*PI);
+  const VsEff = grad.Veff*Math.sqrt(Math.max(0,k));
+  const IsEff = VsEff/grad.R;
+  const P = VsEff*VsEff/grad.R;
+  const S = grad.Veff*IsEff;
+  const FP = S>0?P/S:0;
+  const vals=[
+    ['Vs eff(α)', fmt(VsEff)+' V','emerald'],
+    ['Is eff(α)', fmt(IsEff)+' A','cyan'],
+    ['P(α)', fmt(P)+' W','emerald'],
+    ['S(α)', fmt(S)+' VA','violet'],
+    ['FP(α)', fmt(FP,3),'coral'],
+    ['α', Math.round(a*180/PI)+'°','amber'],
+  ];
+  $('grad-values-grid').innerHTML=vals.map(v=>
+    '<div class="val-box ' + v[2] + '"><div class="label">' + v[0] + '</div><div class="value">' + v[1] + '</div></div>').join('');
+  grad._calc={VsEff,IsEff,P,FP,k};
+}
+
+function drawGradSchema() {
+  $('gradator-schema').innerHTML=`
+    <text x="350" y="25" text-anchor="middle" fill="#a78bfa" font-size="14" font-weight="600">Gradateur monophasé — deux thyristors tête-bêche</text>
+    <circle cx="80" cy="150" r="25" fill="none" stroke="#fbbf24" stroke-width="2"/>
+    <text x="80" y="156" text-anchor="middle" fill="#fbbf24" font-size="18">~</text>
+    <text x="80" y="195" text-anchor="middle" class="comp-label" fill="#94a3b8">230 V ~</text>
+    <line x1="105" y1="150" x2="250" y2="150" class="wire"/>
+    <polygon points="260,140 260,160 285,150" fill="#334155" stroke="#fb7185" stroke-width="1.5"/>
+    <text x="270" y="130" class="comp-label" fill="#fb7185">T1</text>
+    <line x1="285" y1="150" x2="450" y2="150" class="wire"/>
+    <polygon points="310,170 310,190 335,180" fill="#334155" stroke="#fb7185" stroke-width="1.5" transform="rotate(180 322 180)"/>
+    <text x="290" y="205" class="comp-label" fill="#fb7185">T2</text>
+    <line x1="310" y1="180" x2="310" y2="150" class="wire"/>
+    <rect x="440" y="130" width="60" height="40" fill="none" stroke="#34d399" stroke-width="2"/>
+    <text x="470" y="120" text-anchor="middle" class="comp-label" fill="#34d399">R</text>
+    <line x1="500" y1="150" x2="600" y2="150" class="wire"/>
+    <line x1="600" y1="150" x2="600" y2="250" class="wire"/>
+    <line x1="600" y1="250" x2="80" y2="250" class="wire"/>
+    <line x1="80" y1="250" x2="80" y2="175" class="wire"/>
+    <text x="350" y="280" text-anchor="middle" fill="#a78bfa" font-size="12">
+      α = ${Math.round(grad.alpha*180/PI)}° → Vs_eff = ${fmt(grad._calc?grad._calc.VsEff:0)} V
+    </text>
+  `;
+}
+
+function drawGradChrono() {
+  const canvas=$('grad-canvas');
+  const dpr=window.devicePixelRatio||1;
+  const W=canvas.parentElement.clientWidth-32,H=600;
+  canvas.width=W*dpr;canvas.height=H*dpr;
+  canvas.style.width=W+'px';canvas.style.height=H+'px';
+  const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);
+
+  const Vmax=grad.Veff*Math.sqrt(2), a=grad.alpha;
+  const v=th=>Vmax*Math.sin(th);
+  const vsFn=th=>{const p=((th%PI)+PI)%PI; return p>=a?Math.abs(v(th)):0;};
+  const isFn=th=>vsFn(th)/grad.R;
+  const vTFn=th=>{
+    const p=((th%PI)+PI)%PI;
+    return p>=a?0:-Math.abs(v(th));
+  };
+
+  const traces=[
+    {name:'v(t) — réseau',color:'#fbbf24',min:-Vmax*1.2,max:Vmax*1.2,fn:v},
+    {name:'iG — gâchettes',color:'#a78bfa',min:0,max:1,fn:th=>{
+      const p=((th%PI)+PI)%PI; return Math.abs(p-a)<0.1?1:0;
+    }},
+    {name:'vs(t) — charge',color:'#34d399',min:0,max:Vmax*1.2,fn:vsFn},
+    {name:'is(t) — charge',color:'#34d399',min:0,max:Vmax/grad.R*1.2,fn:isFn},
+    {name:'vT(t) — thyristor',color:'#fb7185',min:-Vmax*1.2,max:Vmax*1.2,fn:vTFn},
+  ];
+
+  const left=110,right=W-20,top=30,rowH=(H-60)/traces.length,plotW=right-left,TWO=2*PI;
+  ctx.strokeStyle='#334155';ctx.fillStyle='#64748b';ctx.font='11px monospace';
+  [0,a,PI,PI+a,TWO].forEach((p,i)=>{
+    const x=left+(p/TWO)*plotW;
+    ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,H-20);ctx.stroke();
+    ctx.fillText(['0','α','π','π+α','2π'][i],x-6,H-8);
+  });
+  traces.forEach((tr,idx)=>{
+    const y0=top+idx*rowH,yMid=y0+rowH/2;
+    const scale=(rowH-14)/(tr.max-tr.min);
+    const yOf=val=>yMid-(val-(tr.max+tr.min)/2)*scale;
+    ctx.fillStyle=tr.color;ctx.font='bold 11px sans-serif';ctx.textAlign='right';
+    ctx.fillText(tr.name,left-8,yMid+4);ctx.textAlign='left';
+    ctx.strokeStyle='#1e293b';ctx.beginPath();ctx.moveTo(left,yOf(0));ctx.lineTo(right,yOf(0));ctx.stroke();
+    ctx.strokeStyle=tr.color;ctx.lineWidth=1.8;ctx.beginPath();
+    const N=500;
+    for(let i=0;i<=N;i++){
+      const th=(i/N)*TWO,x=left+(i/N)*plotW,y=yOf(tr.fn(th));
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  });
+}
+
+/* ======================================================================
+   QUIZ
+   ====================================================================== */
+const quizData = [
+  {q:"Quel est le gain Vs/Ve d'un hacheur buck en CCM ?",
+   opts:["Vs = α·Ve","Vs = Ve/(1−α)","Vs = Ve·α²","Vs = Ve/α"], correct:0,
+   exp:"En buck, Vs = α·Ve avec 0<α<1 : la tension de sortie est toujours inférieure à l'entrée (dévolteur)."},
+  {q:"Quel est le gain Vs/Ve d'un hacheur boost en CCM ?",
+   opts:["Vs = α·Ve","Vs = Ve/(1−α)","Vs = Ve·(1−α)","Vs = α·Ve/(1−α)"], correct:1,
+   exp:"En boost, Vs = Ve/(1−α) avec 0<α<1 : la tension de sortie est toujours supérieure à l'entrée (survolteur)."},
+  {q:"Que vaut ⟨Vs⟩ d'un pont PD2 à diodes alimenté en 230 V efficace ?",
+   opts:["230 V","207 V","325 V","115 V"], correct:1,
+   exp:"⟨Vs⟩ = 2·Vmax/π = 2·√2·230/π ≈ 207 V (soit ≈ 0.9·V efficace)."},
+  {q:"Sur charge RL fortement inductive, ⟨Vs⟩ d'un PD2 à thyristors vaut :",
+   opts:["(Vmax/π)(1+cos α)","(2Vmax/π)·cos α","2Vmax/π","Vmax·cos α"], correct:1,
+   exp:"Sur charge inductive (courant continu), ⟨Vs⟩ = (2Vmax/π)·cos α. L'expression (Vmax/π)(1+cos α) est pour charge R."},
+  {q:"Quelle est la fréquence de la tension redressée d'un PD2 ?",
+   opts:["f","2f","f/2","4f"], correct:1,
+   exp:"Le pont double alternance redresse les deux alternances : la fréquence de sortie est 2f (100 Hz pour un réseau 50 Hz)."},
+  {q:"En onduleur en pont symétrique, Vs_eff vaut :",
+   opts:["E/2","E","2E","E/√2"], correct:1,
+   exp:"Le créneau bipolaire ±E a une valeur efficace Vs_eff = E (car E² est constant sur toute la période)."},
+  {q:"Quels harmoniques sont présents dans la tension de sortie d'un onduleur en pont symétrique ?",
+   opts:["Tous les harmoniques","Uniquement les pairs","Uniquement les impairs","Uniquement le fondamental"], correct:2,
+   exp:"Par symétrie half-wave, seuls les harmoniques impairs (1, 3, 5, 7...) sont présents."},
+  {q:"Que vaut THD d'un créneau bipolaire parfait ?",
+   opts:["0%","33%","48.3%","100%"], correct:2,
+   exp:"THD = √(π²/8 − 1) ≈ 0.483 soit 48.3% pour un créneau ±E."},
+  {q:"Sur charge R, Vs_eff d'un gradateur à angle α vaut :",
+   opts:["Veff·(1−α/π)","Veff·√(1−α/π+sin2α/2π)","Veff·cos α","Veff·α/π"], correct:1,
+   exp:"Vs_eff(α) = Veff·√(1 − α/π + sin(2α)/(2π)), démontré par intégration de sin²θ."},
+  {q:"Quelle règle de connexion est INTERDITE ?",
+   opts:["Court-circuiter une source de courant","Ouvrir une source de tension","Court-circuiter une source de tension","Ouvrir une source de courant"], correct:2,
+   exp:"Jamais court-circuiter une source de tension (courant infini) et jamais ouvrir une source de courant (tension infinie / arc)."},
+];
+
+function buildQuiz() {
+  let html = '';
+  quizData.forEach(function(item, qi) {
+    let optsHtml = '';
+    item.opts.forEach(function(o, oi) {
+      optsHtml += '<div class="quiz-opt" data-q="' + qi + '" data-o="' + oi + '" onclick="selectOpt(' + qi + ',' + oi + ',this)">' + o + '</div>';
+    });
+    html += '<div class="quiz-q" data-q="' + qi + '">'
+      + '<div class="q-text">' + (qi+1) + '. ' + item.q + '</div>'
+      + '<div class="quiz-opts">' + optsHtml + '</div>'
+      + '<div class="quiz-exp" id="exp-' + qi + '">' + item.exp + '</div>'
+      + '</div>';
+  });
+  $('quiz-container').innerHTML = html;
+}
+const userAnswers = {};
+function selectOpt(qi, oi, el) {
+  userAnswers[qi] = oi;
+  document.querySelectorAll('.quiz-opt[data-q="' + qi + '"]').forEach(function(e) {
+    e.classList.remove('correct', 'wrong');
+    e.style.borderColor = '';
+  });
+  el.style.borderColor = 'var(--cyan)';
+}
+function checkQuiz() {
+  let score=0;
+  quizData.forEach((item,qi)=>{
+    const chosen=userAnswers[qi];
+    document.querySelectorAll('.quiz-opt[data-q="' + qi + '"]').forEach(el=>{
+      const oi=+el.dataset.o;
+      el.style.borderColor='';
+      if(oi===item.correct) el.classList.add('correct');
+      else if(oi===chosen) el.classList.add('wrong');
+    });
+    $('exp-'+qi).classList.add('show');
+    if(chosen===item.correct) score++;
+  });
+  $('quiz-score').textContent='Score : ' + score + '/10 ' + (score>=8?'🎉 Excellent !':score>=5?'👍 Pas mal !':'📚 À réviser');
+}
+function resetQuiz() {
+  Object.keys(userAnswers).forEach(k=>delete userAnswers[k]);
+  document.querySelectorAll('.quiz-opt').forEach(el=>{
+    el.classList.remove('correct','wrong'); el.style.borderColor='';
+  });
+  document.querySelectorAll('.quiz-exp').forEach(el=>el.classList.remove('show'));
+  $('quiz-score').textContent='';
+}
+
+/* ======================================================================
+   INITIALISATION
+   ====================================================================== */
+function drawAll() {
+  drawConverterSchema(); drawConverterChrono();
+  drawRectSchema(); drawRectChrono();
+  drawInvSchema(); drawInvChrono();
+  drawGradSchema(); drawGradChrono();
+}
+
+buildQuiz();
+setRectLoad('R');
+setRectifier('diodes');
+setInverterMode('sym');
+setInvLoad('R');
+updateParams();
+updateGradParams();
+onScroll();
+drawAll();
+</script>
+</body>
+</html>
